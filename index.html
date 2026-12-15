@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Partnership deed generator</title>
+<meta name="claude:search" content="A free partnership deed generator for Indian firms and chartered accountants. Enter the firm and partners, choose capital, interest, remuneration and profit-sharing terms, see the deed build live, and download it as a PDF or Word file. Based on the Indian Partnership Act, 1932 and section 35(e) of the Income-tax Act, 2025. Everything runs in the browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<style>
+/* Partnership deed generator, same family as the engagement letter generator.
+   VOICE: formal, quiet, professional — a CA's working tool.
+   IDEA: a letter being drafted on the desk: the brief on the left, the letter on its letterhead on the right.
+   PICTURE: the live A4 letter itself, updating as you type.
+   COLOUR and TYPE: the firm's navy ink and brass seal on white paper; the device's own fonts for the tool, Arial/Helvetica for the letter so it matches the PDF; no web fonts, so the page loads nothing from other sites.
+   LAYOUT: form column 400px, paper fills the rest; on phones the form comes first and a bar at the bottom jumps to the letter. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f6,#0f1520);--card:light-dark(#fff,#172131);--ink:light-dark(#17223a,#e7ecf3);--muted:light-dark(#5b6679,#9eabbd);--line:light-dark(#d8dee8,#2a3750);--navy:#15284c;--pen:light-dark(#1f3a6b,#9db4ea);--brass:light-dark(#9a6f1c,#d9ad55);--bad:light-dark(#b3261e,#ff8f84);--soft:light-dark(#e8edf6,#1e2c4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.btn.main{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.prow{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:light-dark(#f8fafc,#121b2b)}
+.prow-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--pen)}
+.three{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media(max-width:420px){.three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tick{display:flex;gap:10px;align-items:center;min-height:40px;font-size:15px;cursor:pointer}
+.tick input{width:20px;height:20px;accent-color:var(--navy);flex:none}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px;font-weight:500}
+.rules{display:grid;gap:8px}.rules:empty{display:none}
+.caution{border-left:4px solid var(--brass);padding:8px 12px;background:var(--soft);border-radius:6px;color:var(--ink);font-size:14px;margin:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#eef2f9;padding:clamp(22px,3vw,40px) max(4vw,16px) clamp(20px,2.5vw,32px)}
+.top-in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:end;justify-content:space-between}
+.top h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:8px 0 0;color:#c3cde0;max-width:62ch}
+.seal{display:flex;gap:10px;align-items:center;color:#c3cde0;font-size:14px}
+.seal svg{flex:none}
+</style>
+<header class="top"><div class="top-in">
+  <div><h1>Partnership deed generator</h1><p>Enter the firm and its partners, choose the terms, check the deed as it builds, then download it as a PDF or Word file. Nothing you type leaves your browser.</p></div>
+  <div class="seal"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="#d9ad55" stroke-width="2"/><circle cx="20" cy="20" r="13" fill="none" stroke="#d9ad55" stroke-width="1" stroke-dasharray="2 2"/><path d="M13 21l5 5 9-11" fill="none" stroke="#d9ad55" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Based on the Indian Partnership<br>Act, 1932 and Income-tax Act, 2025</span></div>
+</div></header>
+<style>
+.desk{max-width:1400px;margin:0 auto;padding:24px max(4vw,16px) 96px;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.desk{grid-template-columns:minmax(0,1fr)}}
+.brief{display:grid;gap:18px}
+.note{font-size:14px;color:var(--muted);margin:0}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:16px 18px 18px;margin:0;display:grid;gap:12px}
+legend{font-weight:700;font-size:17px;padding:0 6px;color:var(--pen)}
+.f{display:grid;gap:4px}
+.f label{font-size:14px;font-weight:600}
+.f input,.f select,.f textarea{min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#111a29);font-size:16px;width:100%}
+.f textarea{min-height:72px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:420px){.two{grid-template-columns:minmax(0,1fr)}}
+.hint{font-size:13px;color:var(--muted)}
+.svc{display:grid;gap:6px}
+.rules{display:grid;gap:8px}.rules:empty{display:none}
+.caution{border-left:4px solid var(--brass);padding:8px 12px;background:var(--soft);border-radius:6px;color:var(--ink)}
+.svc-head{margin:10px 0 0;padding:8px 8px 0;border-top:1px solid var(--line);font-weight:700;font-size:14px;color:var(--pen)}
+.svc-row{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;padding:6px 8px;border-radius:8px}
+.svc-row.on{background:var(--soft)}
+.svc-row label{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer;font-size:15px}
+.svc-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy);flex:none}
+.fee{display:flex;align-items:center;gap:4px}
+.fee span{color:var(--muted)}
+.fee input{min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%;text-align:right;font-variant-numeric:tabular-nums;background:light-dark(#fff,#111a29);font-size:16px}
+.svc-row .more{grid-column:1/-1;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:light-dark(#fff,#111a29);font-size:16px}
+.warn{border-left:4px solid var(--bad);background:light-dark(#fce8e6,#3f1c19);padding:10px 12px;border-radius:6px;font-size:14px;margin:0}
+.total{display:flex;justify-content:space-between;font-weight:700;padding:6px 8px 0;border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.pan-err{color:var(--bad);font-size:13px;font-weight:600;margin:4px 0 0;display:flex;gap:6px;align-items:flex-start}
+.pan-err[hidden]{display:none}
+.pan-err::before{content:"⚠";}
+input.bad{border-color:var(--bad)!important;box-shadow:0 0 0 2px light-dark(#fce8e6,#3f1c19)}
+.opt{display:grid;gap:10px;padding:4px 0 8px 30px}
+.opt[hidden]{display:none}
+.keep{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.keep input{width:20px;height:20px;accent-color:var(--navy)}
+</style>
+<main class="desk">
+<form class="brief" id="brief" novalidate autocomplete="off">
+  <p class="note" id="sampleNote">The form starts with made-up sample details (ABC Enterprises, Mr. A and Ms. B) so you can see a full deed. Replace them with yours.</p>
+
+  <fieldset><legend>The firm</legend>
+    <div class="f"><label for="firmName">Name of the firm (without M/s)</label><input id="firmName" data-k="firmName"></div>
+    <div class="f"><label for="business">Nature of business</label><input id="business" data-k="business" placeholder="e.g. trading of consumer goods"></div>
+    <div class="f"><label for="address">Principal place of business</label><textarea id="address" data-k="address" rows="2"></textarea></div>
+    <div class="two"><div class="f"><label for="commence">Business starts on</label><input id="commence" data-k="commence" type="date"></div><div class="f"><label for="date">Deed signed on</label><input id="date" data-k="date" type="date"></div></div>
+    <div class="two"><div class="f"><label for="place">Place of signing</label><input id="place" data-k="place"></div><div class="f"><label for="city">Courts and arbitration at</label><input id="city" data-k="city"></div></div>
+  </fieldset>
+
+  <fieldset><legend>Partners</legend>
+    <div id="plist" class="svc"></div>
+    <div class="row"><button class="btn small" type="button" id="addP">Add a partner</button></div>
+    <div class="total"><span>Profit shares</span><span id="shareTot">0%</span></div>
+    <div class="total" style="border:0;padding-top:0"><span>Total capital</span><span id="capTot">₹0</span></div>
+  </fieldset>
+
+  <fieldset><legend>Terms</legend>
+    <div class="f"><label for="duration">Duration</label><select id="duration" data-k="duration"><option value="will">Partnership at will (section 7)</option><option value="term">For a fixed period</option><option value="venture">For a particular venture (section 8)</option></select></div>
+    <div class="f" id="termBox"><label for="termYears">Period in years</label><input id="termYears" data-k="termYears" inputmode="numeric"></div>
+    <div class="f" id="ventureBox"><label for="venture">Describe the venture</label><input id="venture" data-k="venture"></div>
+    <div class="two"><div class="f"><label for="interest">Interest on capital (% a year)</label><input id="interest" data-k="interest" inputmode="decimal"></div><div class="f"><label for="notice">Retirement notice (months)</label><input id="notice" data-k="notice" inputmode="numeric"></div></div>
+    <label class="tick"><input type="checkbox" data-c="interestDebit"> Also charge interest on debit balances</label>
+    <div class="two"><div class="f"><label for="remMode">Remuneration to working partners</label><select id="remMode" data-k="remMode"><option value="max">Maximum allowed under section 35(e)</option><option value="fixed">Up to a fixed amount a month</option><option value="none">No remuneration</option></select></div><div class="f" id="splitBox"><label for="remSplit">Divided among working partners</label><select id="remSplit" data-k="remSplit"><option value="profit">In profit-sharing ratio</option><option value="equal">Equally</option></select></div></div>
+    <div class="f"><label for="payLimit">Payments above this need all partners’ approval (₹, optional)</label><input id="payLimit" data-k="payLimit" data-money inputmode="numeric"></div>
+    <div class="f"><label for="bankOp">Bank accounts operated by the signing partners</label><select id="bankOp" data-k="bankOp"><option value="severally">Any one of them (severally)</option><option value="jointly">All of them jointly</option><option value="anytwo">Any two of them jointly</option></select></div>
+    <label class="tick"><input type="checkbox" data-c="ip"> Intellectual property belongs to the firm</label>
+    <label class="tick"><input type="checkbox" data-c="nonCompete"> Non-competition clause</label>
+    <div class="two" id="ncBox"><div class="f"><label for="ncYears">After exit, for (years)</label><input id="ncYears" data-k="ncYears" inputmode="numeric"></div><div class="f"><label for="ncArea">Within (local limits)</label><input id="ncArea" data-k="ncArea" placeholder="e.g. the municipal limits of the city"></div></div>
+    <label class="tick"><input type="checkbox" data-c="register"> Firm will be registered with the Registrar of Firms</label>
+    <label class="tick"><input type="checkbox" data-c="audit"> Accounts audited where required by law</label>
+    <label class="tick"><input type="checkbox" data-c="stamp"> Leave space at the top of page 1 for stamp paper</label>
+  </fieldset>
+
+  <fieldset><legend>Optional clauses</legend>
+    <p class="note">Tick only what the partners have agreed. Each clause appears in the deed only when ticked.</p>
+    <label class="tick"><input type="checkbox" data-c="mp"> A managing partner</label>
+    <div class="opt" data-show="mp"><div class="f"><label for="mpIndex">Managing partner</label><select id="mpIndex" data-k="mpIndex" class="psel"></select></div></div>
+
+    <label class="tick"><input type="checkbox" data-c="minor"> A minor is admitted to the benefits of partnership (section 30)</label>
+    <div class="opt" data-show="minor">
+      <div class="three"><div class="f"><label for="mTitle">Title</label><select id="mTitle" data-k="mTitle"><option>Master</option><option>Miss</option></select></div><div class="f" style="grid-column:span 2"><label for="mName">Minor’s name</label><input id="mName" data-k="mName"></div></div>
+      <div class="three"><div class="f"><label for="mRel">Relation</label><select id="mRel" data-k="mRel"><option>S/o</option><option>D/o</option></select></div><div class="f" style="grid-column:span 2"><label for="mRelName">Father’s / mother’s name</label><input id="mRelName" data-k="mRelName"></div></div>
+      <div class="three"><div class="f"><label for="mAge">Age</label><input id="mAge" data-k="mAge" inputmode="numeric" maxlength="2"></div><div class="f"><label for="mShare">Profit share (%)</label><input id="mShare" data-k="mShare" inputmode="decimal"></div><div class="f"><label for="mGuardian">Guardian’s name</label><input id="mGuardian" data-k="mGuardian"></div></div>
+      <p class="note">The minor’s share counts towards the 100% total. The guardian signs the deed in token of consent.</p>
+    </div>
+
+    <label class="tick"><input type="checkbox" data-c="loans"> Partners may lend money to the firm, with interest</label>
+    <div class="opt" data-show="loans"><div class="f"><label for="loanRate">Interest on partners’ loans (% a year)</label><input id="loanRate" data-k="loanRate" inputmode="decimal"></div></div>
+
+    <label class="tick"><input type="checkbox" data-c="drawings"> Limit on drawings, and interest on drawings</label>
+    <div class="opt two" data-show="drawings"><div class="f"><label for="drawLimit">Drawings limit per partner a month (₹)</label><input id="drawLimit" data-k="drawLimit" data-money inputmode="numeric"></div><div class="f"><label for="drawRate">Interest on drawings (% a year, 0 for none)</label><input id="drawRate" data-k="drawRate" inputmode="decimal"></div></div>
+
+    <label class="tick"><input type="checkbox" data-c="property"> A partner brings property (not cash) as capital</label>
+    <div class="opt" data-show="property">
+      <div class="two"><div class="f"><label for="propOwner">Partner bringing it</label><select id="propOwner" data-k="propOwner" class="psel"></select></div><div class="f"><label for="propValue">Agreed value (₹)</label><input id="propValue" data-k="propValue" data-money inputmode="numeric"></div></div>
+      <div class="f"><label for="propDesc">Describe the property</label><input id="propDesc" data-k="propDesc" placeholder="e.g. machinery listed in the schedule to this deed"></div>
+    </div>
+
+    <label class="tick"><input type="checkbox" data-c="premises"> The firm works from premises owned by a partner</label>
+    <div class="opt two" data-show="premises"><div class="f"><label for="premOwner">Owner of the premises</label><select id="premOwner" data-k="premOwner" class="psel"></select></div><div class="f"><label for="rent">Rent a month (₹, 0 if rent-free)</label><input id="rent" data-k="rent" data-money inputmode="numeric"></div></div>
+
+    <label class="tick"><input type="checkbox" data-c="conf"> Confidentiality, and no poaching of customers or staff</label>
+    <div class="opt" data-show="conf"><div class="f"><label for="nsYears">No poaching after exit, for (years, 0 for none)</label><input id="nsYears" data-k="nsYears" inputmode="numeric"></div></div>
+
+    <label class="tick"><input type="checkbox" data-c="insurance"> Keyman insurance on partners’ lives, paid by the firm</label>
+
+    <label class="tick"><input type="checkbox" data-c="settle"> Pay an outgoing partner in instalments</label>
+    <div class="opt two" data-show="settle"><div class="f"><label for="settleInst">Number of monthly instalments</label><input id="settleInst" data-k="settleInst" inputmode="numeric"></div><div class="f"><label for="settleRate">Interest on the unpaid amount (% a year)</label><input id="settleRate" data-k="settleRate" inputmode="decimal"></div></div>
+
+    <div class="f"><label for="gwMethod">Goodwill when a partner leaves or dies</label><select id="gwMethod" data-k="gwMethod"><option value="share">Not specified (belongs to partners in profit ratio)</option><option value="avg">Valued on average profits and paid to the outgoing partner</option><option value="none">Nothing paid for goodwill</option></select></div>
+    <div class="opt two" data-show="gwAvg"><div class="f"><label for="gwYears">Average of the last (years)</label><input id="gwYears" data-k="gwYears" inputmode="numeric"></div><div class="f"><label for="gwPurchase">Number of years’ purchase</label><input id="gwPurchase" data-k="gwPurchase" inputmode="decimal"></div></div>
+
+    <label class="tick"><input type="checkbox" data-c="expel"> Power to expel a partner (section 33)</label>
+    <label class="tick"><input type="checkbox" data-c="mediate"> Try mediation before arbitration (Mediation Act, 2023)</label>
+    <label class="tick"><input type="checkbox" data-c="toLlp"> Allow conversion into an LLP later</label>
+  </fieldset>
+  <div id="rules" class="rules" aria-live="polite"></div>
+  <label class="keep tick"><input type="checkbox" id="keep"> Remember these details on this device</label>
+  <p class="note">Partners’ details are forgotten when you close the page, unless you tick the box above.</p>
+  <div class="row"><button class="btn" type="button" id="clear">Clear the form and forget everything</button><button class="btn" type="button" id="sample">Fill sample details</button></div>
+</form>
+<style>
+.paperside{position:sticky;top:12px;display:grid;gap:12px;max-height:calc(100vh - 24px);grid-template-rows:auto minmax(0,1fr)}
+@media(max-width:1000px){.paperside{position:static;max-height:none;grid-template-rows:auto}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.tools .gap{flex:1}
+.msg{font-size:14px;margin:0;flex-basis:100%}
+.msg.bad{color:var(--bad)}
+.edbar{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;border-top:1px solid var(--line);padding-top:10px}
+.edbar .btn{min-width:44px;padding:0 12px;font-weight:500}
+.scrollpaper{overflow:auto;border-radius:6px}
+@media(max-width:1000px){.scrollpaper{overflow:visible}}
+.letter{background:#fff;color:#17223a;max-width:820px;margin:0 auto;padding:clamp(20px,5vw,60px);font:14px/1.62 Arial,Helvetica,"Liberation Sans",Arimo,sans-serif;display:grid;gap:10px;border-radius:2px;box-shadow:0 1px 0 #c9d1de,0 10px 30px -12px rgba(15,25,45,.35)}
+.letter p,.letter h2,.letter h3,.letter ul,.letter ol{margin:0}
+.letter h3{font-size:14.5px;color:#1f3a6b;margin-top:8px}
+.lh{display:grid;gap:2px;text-align:center;border-bottom:4px double #1f3a6b;padding-bottom:10px}
+.lh-firm{font-size:21px;font-weight:700;color:#15284c;text-transform:uppercase;letter-spacing:.06em}
+.lh-sub{color:#9a6f1c;font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.16em;margin-bottom:4px}
+.lh-addr{font-size:12px;color:#5b6679}
+.lh-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:4px}
+.lt-title{text-align:center;font-size:17px;text-decoration:underline;text-underline-offset:4px}
+.lt-body{display:grid;gap:10px;text-align:justify;hyphens:auto}
+.letter ul,.letter ol{padding-left:22px;display:grid;gap:5px}
+.letter ol.alpha{list-style:lower-alpha}
+.lt{border-collapse:collapse;width:100%;font-size:13px}
+.lt th,.lt td{border:1px solid #b3bccb;padding:6px 9px;text-align:left}
+.lt th{background:#eef2f8}.lt .r{text-align:right;white-space:nowrap}
+.lt-tot td{font-weight:700;border-top:2px solid #17223a}
+.small{font-size:12px}.muted{color:#5b6679}.missing{color:#b3261e;font-style:italic}
+.sigs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:14px}
+.sigs>div{display:grid;gap:8px;align-content:start}
+.sig-name{border-top:1px solid #17223a;padding-top:6px;margin-top:30px!important;font-weight:700}
+.sig-blank{border-top:1px dashed #5b6679;padding-top:6px;margin-top:30px!important;color:#5b6679}
+@media(max-width:560px){.sigs{grid-template-columns:minmax(0,1fr)}.letter{font-size:13px}}
+#ltEdit{outline:2px dashed #b5862a;outline-offset:6px;border-radius:2px}
+#ltEdit:focus{outline-style:solid}
+</style>
+<section class="paperside" id="paper" aria-label="Deed preview">
+  <div class="tools">
+    <button class="btn main" type="button" id="dlPdf">Download PDF</button>
+    <button class="btn main" type="button" id="dlDoc">Download Word</button>
+    <span class="gap"></span>
+    <button class="btn" type="button" id="edit" aria-pressed="false">Edit wording</button>
+    <div class="edbar" id="edbar" hidden role="toolbar" aria-label="Formatting">
+      <button class="btn" type="button" data-fmt="bold" title="Bold"><b>B</b></button><button class="btn" type="button" data-fmt="italic" title="Italic"><i>I</i></button><button class="btn" type="button" data-fmt="underline" title="Underline"><u>U</u></button><button class="btn" type="button" data-fmt="insertOrderedList">Numbering</button><button class="btn" type="button" data-fmt="undo">Undo</button>
+      <span class="gap"></span><button class="btn" type="button" id="resetText">Back to standard wording</button>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </div>
+  <div class="scrollpaper"><div id="out"></div></div>
+</section>
+</main>
+<style>
+.foot{background:var(--card);border-top:1px solid var(--line);padding:28px max(4vw,16px) 40px}
+.foot-in{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 40px;font-size:14px;color:var(--muted)}
+.foot h2{font-size:15px;color:var(--ink);margin:0 0 6px}
+.foot p{margin:0}
+.dock{display:none}
+@media(max-width:1000px){.dock{display:flex;gap:8px;position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:10}.dock .btn{flex:1}}
+</style>
+<footer class="foot"><div class="foot-in">
+  <div><h2>What the deed covers</h2><p>Parties, name, business and duration; capital; interest on capital and remuneration of working partners within section 35(e) of the Income-tax Act, 2025; profit sharing; books and bank accounts; partners’ duties and restrictions; admission, retirement and death; goodwill, dissolution and arbitration under the Arbitration and Conciliation Act, 1996, with references to the Indian Partnership Act, 1932. Following the key clauses every deed should include, it also covers decision-making and voting, property of the firm, reimbursement of expenses, incapacity of a partner and the order of settlement on dissolution. Optional clauses cover a managing partner, a minor admitted to benefits, partners’ loans, drawings, property brought in as capital, premises, confidentiality, keyman insurance, instalment settlement, goodwill valuation, expulsion, mediation and conversion into an LLP.</p></div>
+  <div><h2>Before you sign</h2><p>This tool prepares a draft. Print it on non-judicial stamp paper of the value required by your State’s stamp law (rates differ by State and may depend on capital), have it signed by all partners before two witnesses, and get it notarised or registered where needed. Review every clause against the partners’ agreement and the law in force; this is not legal or professional advice.</p></div>
+  <div><h2>Your data stays with you</h2><p>The deed, the PDF and the Word file are all made inside your browser. The tool sends nothing to any server and uses no tracking. Details are kept on this device only if you tick the box, and “Clear the form and forget everything” removes them.</p><p style="margin-top:10px">Made by Yash Jain. Version 1.1, December 2026.</p></div>
+</div></footer>
+<div class="dock"><button class="btn" type="button" id="toPaper">Deed</button><button class="btn main" type="button" id="dlPdf2">PDF</button><button class="btn main" type="button" id="dlDoc2">Word</button></div>
+<script>
+
+/* Browser stand-ins for the two Node pieces the letter writer uses: byte buffers, and zlib (stored, uncompressed blocks). */
+var Buffer=(function(){
+  function wrap(u){u.writeUInt16LE=function(v,o){this[o]=v&255;this[o+1]=(v>>>8)&255;};u.writeUInt32LE=function(v,o){v>>>=0;this[o]=v&255;this[o+1]=(v>>>8)&255;this[o+2]=(v>>>16)&255;this[o+3]=(v>>>24)&255;};return u;}
+  return{from:function(s,enc){if(typeof s!=="string")return wrap(new Uint8Array(s));if(enc==="latin1"){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return wrap(u);}return wrap(new TextEncoder().encode(s));},
+    alloc:function(n){return wrap(new Uint8Array(n));},
+    concat:function(l){var n=0,i,p=0;for(i=0;i<l.length;i++)n+=l[i].length;var o=new Uint8Array(n);for(i=0;i<l.length;i++){o.set(l[i],p);p+=l[i].length;}return wrap(o);}};
+})();
+var __zlib=(function(){
+  function stored(u){var out=[],n=u.length,p=0;if(!n)out.push(new Uint8Array([1,0,0,255,255]));while(p<n){var len=Math.min(65535,n-p),fin=p+len>=n?1:0;out.push(new Uint8Array([fin,len&255,len>>>8,~len&255,(~len>>>8)&255]),u.subarray(p,p+len));p+=len;}return Buffer.concat(out);}
+  function adler(u){var a=1,b=0;for(var i=0;i<u.length;i++){a=(a+u[i])%65521;b=(b+a)%65521;}return((b<<16)|a)>>>0;}
+  return{deflateRawSync:stored,deflateSync:function(u){var d=stored(u),o=Buffer.alloc(d.length+6),ad=adler(u);o[0]=0x78;o[1]=0x01;o.set(d,2);var k=o.length-4;o[k]=ad>>>24;o[k+1]=(ad>>>16)&255;o[k+2]=(ad>>>8)&255;o[k+3]=ad&255;return o;}};
+})();
+var __defs={},__cache={};
+function __req(n){n=n.replace(/^.*\//,"").replace(/\.js$/,"");if(n==="zlib")return __zlib;if(__cache[n])return __cache[n].exports;var m={exports:{}};__cache[n]=m;__defs[n].call(window,m,m.exports,__req);return m.exports;}
+__defs['letter']=function(module,exports,require){
+/* Engagement letter text, shared by the browser (window.LetterKit) and the server (require). */
+(function(root){
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function demoTag(v){return /X{3,}/.test(v||"")?' (demo)':'';}
+function fyLabel(y){return y+"-"+String((y+1)%100).padStart(2,"0");}
+/* Income-tax law by year. The Income-tax Act, 2025 and the Income-tax Rules, 2026 apply from tax year 2026-27
+   (1 April 2026); the Income-tax Act, 1961 and the 1962 Rules still govern financial year 2025-26 and earlier. */
+var IT_NEW_FROM=2026;
+function itYears(l){
+  var a=l.fromFY, b=l.fromFY+(l.years||1)-1;
+  return {a:a, b:b, allNew:a>=IT_NEW_FROM, allOld:b<IT_NEW_FROM};
+}
+function tyLabel(a,b){ return a===b?"tax year "+fyLabel(a):"tax years "+fyLabel(a)+" to "+fyLabel(b); }
+function pyLabel(a,b){ return a===b?"previous year "+fyLabel(a)+" (assessment year "+fyLabel(a+1)+")":"previous years "+fyLabel(a)+" to "+fyLabel(b)+" (assessment years "+fyLabel(a+1)+" to "+fyLabel(b+1)+")"; }
+// One phrase per law: [1961 Act wording, 2025 Act wording], joined for an engagement that spans both.
+function itPhrase(l, oldTxt, newTxt){
+  var y=itYears(l);
+  if(y.allNew) return newTxt(y.a,y.b);
+  if(y.allOld) return oldTxt(y.a,y.b);
+  return oldTxt(y.a,IT_NEW_FROM-1)+"; and "+newTxt(IT_NEW_FROM,y.b);
+}
+function taxAuditReport(l){
+  return itPhrase(l,
+    function(){return "the tax audit report in Form No. 3CA or 3CB, with the statement of particulars in Form No. 3CD, under section 44AB of the Income-tax Act, 1961 read with Rule 6G of the Income-tax Rules, 1962";},
+    function(){return "the audit report and statement of particulars in Form No. 26 under section 63 of the Income-tax Act, 2025 read with Rule 47 of the Income-tax Rules, 2026";});
+}
+function spanFY(l){ var endY=l.fromFY+l.years; return l.years>1?"for the financial years beginning April 1, "+l.fromFY+" and ending March 31, "+endY:"for the financial year "+fyLabel(l.fromFY); }
+function detOf(ws,key){ var e=ws.filter(function(x){return x.name.indexOf(key)===0;})[0]; if(!e) return null; var m=e.name.replace(/ FY \d{4}-\d{2}$/,"").match(/\((.*)\)$/); return m?m[1]:""; }
+
+/* Engagements under the Standards on Review Engagements (SRE), Assurance Engagements (SAE) and Related Services (SRS).
+   Each section carries the terms its standard requires the engagement letter to state. */
+function specialSections(l,c,ws,o){
+  var H=o.H, you=o.you, You=o.You, co=o.co, h="", fw=FRAMEWORKS[l.framework||(co?"AS":"ICAI-AS")];
+  var who=co?"management and those charged with governance":"you", resp=co?"Management is":"You are", theyAre=co?"management is":"you are";
+  var differOf=function(what){return '<li>There may be circumstances in which our report may differ from its expected form and content, for example where our '+what+' needs to be modified or a matter needs to be emphasised. If so, we will discuss the reasons with '+who+' before the report is issued.</li>';};
+  var differ=differOf('conclusion');
+  var d;
+  if((d=detOf(ws,"Special purpose audit – SA 800"))!==null){
+    h+=H('Audit of special purpose financial statements (SA 800 (Revised))')+'<ol class="cl alpha">'+
+      '<li><b>Purpose and intended users.</b> The financial statements are prepared '+(d?'for '+esc(d):'for a specific purpose agreed with us')+', in accordance with a special purpose framework designed to meet the financial information needs of specific users. We have understood the purpose, the intended users and the steps '+(co?'management has':'you have')+' taken to determine that the framework is acceptable in the circumstances.</li>'+
+      '<li><b>Objective and scope.</b> The objective of our audit is to express an opinion whether the financial statements are prepared, in all material respects, in accordance with that framework. We will conduct the audit in accordance with SA 800 (Revised) and the other Standards on Auditing relevant to it, and comply with the Code of Ethics issued by the ICAI.</li>'+
+      '<li><b>Our responsibilities.</b> As auditor, we will plan and perform the audit to obtain sufficient appropriate audit evidence, so as to obtain reasonable, rather than absolute, assurance about whether the financial statements are free from material misstatement, whether due to fraud or error. Because of the inherent limitations of an audit, there is an unavoidable risk that some material misstatements may not be detected.</li>'+
+      '<li><b>Management’s responsibilities.</b> '+resp+' responsible for determining that the special purpose framework is acceptable and for describing it adequately in the financial statements; for preparing the financial statements in accordance with it; for internal control necessary for financial statements free from material misstatement; for giving us access to all relevant information and persons; and for providing written representations.</li>'+
+      '<li><b>Our report.</b> We expect to issue an auditor’s report in the form set out in SA 700 (Revised), as adapted by SA 800 (Revised). It will include an Emphasis of Matter paragraph alerting users that the financial statements are prepared in accordance with a special purpose framework and, as a result, may not be suitable for another purpose. Its distribution or use may be restricted to the intended users.</li>'+differOf('opinion')+'</ol>';
+  }
+  if((d=detOf(ws,"Limited review – SRE 2410"))!==null){
+    h+=H('Review of interim financial information (SRE 2410)')+'<ol class="cl alpha">'+
+      '<li><b>Objective.</b> The objective of our review is to enable us to express a conclusion whether, on the basis of our review, anything has come to our attention that causes us to believe that the interim financial results'+(d?' for '+esc(d):'')+' are not prepared, in all material respects, in accordance with '+fw+' and, where applicable, Regulation 33 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015.</li>'+
+      '<li><b>Scope.</b> A review consists of making inquiries, primarily of persons responsible for financial and accounting matters, and applying analytical and other review procedures. A review is substantially less in scope than an audit conducted in accordance with the Standards on Auditing and consequently does not enable us to obtain assurance that we would become aware of all significant matters that might be identified in an audit. Accordingly, we will not express an audit opinion.</li>'+
+      '<li>A review cannot be relied upon to disclose whether fraud, errors or illegal acts exist. However, we will inform '+who+' of any material matters that come to our attention.</li>'+
+      '<li><b>Management’s responsibilities.</b> '+resp+' responsible for preparing the interim financial information in accordance with the applicable financial reporting framework; for designing, implementing and maintaining internal control relevant to its preparation; for making all financial records and related information available to us; and for providing written representations confirming the representations made to us during the review.</li>'+
+      '<li><b>Our report.</b> As the entity’s auditor, we expect to issue a report on review of interim financial information addressed to the Board of Directors, containing our conclusion in the form set out in SRE 2410. Where any document containing the interim financial information states that it has been reviewed by us, our review report will also be included in that document.</li>'+differ+'</ol>';
+  }
+  var sre2400=function(d,interim){
+    var fsName=interim?'interim financial information':'financial statements';
+    return H(interim?'Review of interim financial information (SRE 2400 (Revised))':'Review of financial statements (SRE 2400 (Revised))')+'<ol class="cl alpha">'+
+      (interim?'<li><b>Basis of this review.</b> As we are not the statutory auditor of '+you+', SRE 2410 (which applies only to a review by the entity’s own auditor) does not apply. We will therefore perform the review in accordance with SRE 2400 (Revised), applied as adapted to interim financial information'+(d?' for '+esc(d):'')+'. This review is not the limited review required by Regulation 33 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015, which only the statutory auditor of a listed entity can carry out.</li>':'')+
+      '<li><b>Intended use.</b> We understand that the '+fsName+' '+(interim?'is':'are')+' intended '+(!interim&&d?'for '+esc(d):'for use by '+you+' and those to whom '+you+' choose'+(co?'s':'')+' to provide them')+'. Our report may not be used for any other purpose, or given to anyone else, without our prior written consent.</li>'+
+      '<li><b>Applicable financial reporting framework.</b> The '+fsName+' will be prepared in accordance with '+fw+'.</li>'+
+      '<li><b>Objective and scope.</b> As practitioner, our objective is to obtain limited assurance, primarily by performing inquiry and analytical procedures to obtain sufficient appropriate evidence, to enable us to express a conclusion whether anything has come to our attention that causes us to believe that the '+fsName+' '+(interim?'is':'are')+' not prepared, in all material respects, in accordance with the applicable financial reporting framework.</li>'+
+      '<li><b>This engagement is not an audit.</b> The procedures performed in a review are substantially less than those performed in an audit conducted in accordance with the Standards on Auditing. Accordingly, we will not express an audit opinion on the '+fsName+'.</li>'+
+      '<li><b>Practitioner’s responsibilities.</b> We will conduct the review in accordance with SRE 2400 (Revised) and comply with the Code of Ethics issued by the ICAI. We will plan and perform the review to obtain sufficient appropriate evidence for limited assurance and, if we become aware of a matter that causes us to believe the '+fsName+' may be materially misstated, we will perform additional procedures to conclude on it.</li>'+
+      '<li><b>Management’s responsibilities.</b> '+resp+' responsible for preparing the '+fsName+' in accordance with the applicable financial reporting framework; for such internal control as '+theyAre+' necessary for '+fsName+' free from material misstatement, whether due to fraud or error; and for providing us with access to all relevant information, any additional information we request, unrestricted access to persons from whom we consider it necessary to obtain evidence, and written representations at the end of the review.</li>'+
+      '<li><b>Our report.</b> We expect to issue an independent practitioner’s review report containing our conclusion, expressed in the form set out in SRE 2400 (Revised).</li>'+differ+'</ol>';
+  };
+  if((d=detOf(ws,"Interim review – SRE 2400"))!==null) h+=sre2400(d,true);
+  if((d=detOf(ws,"Review of financial statements – SRE 2400"))!==null) h+=sre2400(d,false);
+  if((d=detOf(ws,"Examination of projections – SAE 3400"))!==null){
+    h+=H('Examination of prospective financial information (SAE 3400)')+'<ol class="cl alpha">'+
+      '<li><b>Subject matter and use.</b> We will examine the prospective financial information prepared by '+(co?'management':'you')+(d?' ('+esc(d)+')':'')+'. Our report will be intended only for this purpose and may not be used for any other purpose, or given to anyone else, without our prior written consent.</li>'+
+      '<li><b>Management’s responsibilities.</b> '+resp+' responsible for preparing and presenting the prospective financial information, including identifying and disclosing the best-estimate and hypothetical assumptions on which it is based; for providing all relevant information; and for giving us written representations on its intended use, the completeness of the significant assumptions and '+(co?'management’s':'your')+' acceptance of responsibility for it.</li>'+
+      '<li><b>Our work and report.</b> As auditor, we will obtain sufficient appropriate evidence on the assumptions and on the preparation of the prospective financial information. Our report will state whether anything has come to our attention which causes us to believe that the assumptions do not provide a reasonable basis for the prospective financial information, and give our opinion whether it is properly prepared on the basis of the assumptions and presented in accordance with the relevant financial reporting framework.</li>'+
+      '<li><b>Achievability.</b> Actual results are likely to be different from the prospective financial information, since anticipated events frequently do not occur as expected, and the variation may be material. We do not express any opinion on whether the results shown in it will be achieved.</li>'+differ+'</ol>';
+  }
+  if((d=detOf(ws,"Assurance report / certificate – SAE 3000"))!==null){
+    h+=H('Assurance engagement (SAE 3000)')+'<ol class="cl alpha">'+
+      '<li><b>Subject matter and applicable criteria.</b> Our engagement covers '+(d?esc(d):'the subject matter agreed with you')+'. The subject matter information will be measured or evaluated against the applicable criteria, being those set out in the law, agreement or other basis under which the report is required, which we will confirm with you in writing before we begin.</li>'+
+      '<li><b>Level of assurance.</b> As practitioner, we will perform a reasonable assurance engagement, unless we agree in writing to perform a limited assurance engagement, and will obtain sufficient appropriate evidence for the level of assurance agreed. We will conduct it in accordance with SAE 3000 and, for a certificate, the ICAI’s Guidance Note on Reports or Certificates for Special Purposes.</li>'+
+      '<li><b>Responsibilities of '+(co?'management':'the responsible party')+'.</b> '+resp+' responsible for the subject matter and for preparing the subject matter information in accordance with the applicable criteria, for the internal control relevant to it, for giving us access to all relevant records and information, and for providing written representations.</li>'+
+      '<li><b>Our report.</b> We will issue a practitioner’s assurance report or certificate containing our conclusion, expressed in a positive form for reasonable assurance or a negative form for limited assurance. It will name its intended users, and its use will be restricted to the purpose for which it is issued.</li>'+differ+'</ol>';
+  }
+  if((d=detOf(ws,"Agreed-upon procedures – SRS 4400"))!==null){
+    h+=H('Agreed-upon procedures (SRS 4400)')+'<ol class="cl alpha">'+
+      '<li><b>Nature and purpose.</b> We will perform the procedures agreed with '+you+(d?' ('+esc(d)+')':'')+' and report our factual findings. The nature, timing and extent of the specific procedures, and the financial information to which they apply, will be set out in a schedule agreed with '+you+' before we begin.</li>'+
+      '<li><b>No assurance.</b> The procedures do not constitute an audit or a review, and we will not express any assurance. Had we performed additional procedures, or an audit or review, other matters might have come to our attention that would have been reported.</li>'+
+      '<li><b>Your responsibilities.</b> '+You+' '+(co?'is':'are')+' responsible for the sufficiency of the procedures for the purpose of the engagement, and for giving us the records and information we need to perform them.</li>'+
+      '<li><b>Our report.</b> We will issue a report of factual findings describing the purpose, the procedures performed and our findings. It will be restricted to the parties who agreed to the procedures, since others are not aware of the reasons for them.</li></ol>';
+  }
+  if((d=detOf(ws,"Compilation of financial statements – SRS 4410"))!==null){
+    h+=H('Compilation of financial statements (SRS 4410 (Revised))')+'<ol class="cl alpha">'+
+      '<li><b>Intended use.</b> We understand that the compiled financial statements are intended '+(d?'for '+esc(d):'for use by '+you)+'. Our report may not be used for any other purpose, or given to anyone else, without our prior written consent.</li>'+
+      '<li><b>Applicable financial reporting framework.</b> The financial statements will be compiled in accordance with '+fw+'.</li>'+
+      '<li><b>Objective and scope.</b> We will apply our expertise in accounting and financial reporting to assist '+(co?'management':'you')+' in the preparation and presentation of the financial statements, on the basis of the records, documents and explanations provided to us. A compilation is not an assurance engagement: we are not required to verify the accuracy or completeness of the information provided, and we will not express an audit opinion or a review conclusion.</li>'+
+      '<li><b>Practitioner’s responsibilities.</b> We will perform the engagement in accordance with SRS 4410 (Revised) and comply with the Code of Ethics issued by the ICAI.</li>'+
+      '<li><b>Management’s responsibilities.</b> '+resp+' responsible for the financial statements and for their preparation and presentation in accordance with the applicable financial reporting framework; for the accuracy and completeness of the records, documents, explanations and other information provided to us; for the judgements needed in their preparation; and for internal control relevant to them.</li>'+
+      '<li><b>Our report.</b> We will issue a practitioner’s compilation report in the form set out in SRS 4410 (Revised), which will state that we have not audited or reviewed the financial statements and do not express an opinion or conclusion on them.</li></ol>';
+  }
+  return h;
+}
+
+function serviceLine(e,c,l){
+  var nm=e.name, base=nm.replace(/ FY \d{4}-\d{2}$/,""), det=(base.match(/\((.*)\)$/)||[])[1], w=base.replace(/ \(.*\)$/,"");
+  var endY=l.fromFY+l.years;
+  var span=l.years>1?"for the financial years beginning April 1, "+l.fromFY+" and ending March 31, "+endY:"for the financial year "+fyLabel(l.fromFY);
+  var map={
+    "Statutory audit":"To conduct the statutory audit of the financial statements of "+c.name+" as defined in Section 2(40) of the Companies Act, 2013 (the ‘2013 Act’), "+span+".",
+    "Tax audit":"To conduct the tax audit of "+c.name+" and issue "+itPhrase(l,
+      function(a,b){return "the tax audit report in Form No. 3CA or 3CB and the statement of particulars in Form No. 3CD under section 44AB of the Income-tax Act, 1961 read with Rule 6G of the Income-tax Rules, 1962, for the "+pyLabel(a,b);},
+      function(a,b){return "the audit report and statement of particulars in Form No. 26 under section 63 of the Income-tax Act, 2025 read with Rule 47 of the Income-tax Rules, 2026, for the "+tyLabel(a,b);})+".",
+    "Income tax return":"To prepare and file the return of income "+itPhrase(l,
+      function(a,b){return "under section 139 of the Income-tax Act, 1961 for the "+pyLabel(a,b);},
+      function(a,b){return "under section 263 of the Income-tax Act, 2025 for the "+tyLabel(a,b);})+".",
+    "GST returns (monthly)":"To prepare and file the monthly GST returns (GSTR-1 and GSTR-3B) under the GST laws.",
+    "GSTR-9 annual return":"To prepare and file the GST annual return in Form GSTR-9.",
+    "TDS returns":"To prepare and file the quarterly TDS statements and issue TDS certificates "+itPhrase(l,
+      function(a,b){return "under section 200(3) of the Income-tax Act, 1961 in Form No. 24Q, 26Q or 27Q, as applicable, for "+(a===b?"the financial year "+fyLabel(a):"the financial years "+fyLabel(a)+" to "+fyLabel(b));},
+      function(a,b){return "under section 397(3)(b) of the Income-tax Act, 2025 read with Rule 219 of the Income-tax Rules, 2026 in Form No. 138, 140 or 144, as applicable, for the "+tyLabel(a,b);})+".",
+    "ROC annual filing":"To prepare and file the annual return and financial statements with the Registrar of Companies.",
+    "Accounting & bookkeeping":"To maintain the books of account on the basis of information and documents provided by "+(c.type==="Individual"?"you":c.name)+".",
+    "Internal audit":"To carry out the internal audit as per the scope agreed with "+(c.type==="Individual"?"you":"management")+".",
+    "Special purpose audit – SA 800":"To audit the financial statements of "+c.name+" "+span+(det?", prepared for "+det:", prepared in accordance with a special purpose framework")+", in accordance with SA 800 (Revised), ‘Special Considerations—Audits of Financial Statements Prepared in Accordance with Special Purpose Frameworks’, and the other Standards on Auditing.",
+    "Limited review – SRE 2410":"To review the unaudited interim financial results of "+c.name+(det?" for "+det:" for the quarters agreed with you")+", in accordance with SRE 2410, ‘Review of Interim Financial Information Performed by the Independent Auditor of the Entity’, and, where applicable, Regulation 33 of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015.",
+    "Interim review – SRE 2400":"To review the unaudited interim financial information of "+c.name+(det?" for "+det:" for the periods agreed with you")+", in accordance with SRE 2400 (Revised), ‘Engagements to Review Historical Financial Statements’, applied as adapted to interim financial information, since we are not "+(c.type==="Individual"?"your":"its")+" statutory auditor.",
+    "Review of financial statements – SRE 2400":"To review the financial statements of "+c.name+" "+span+", in accordance with SRE 2400 (Revised), ‘Engagements to Review Historical Financial Statements’.",
+    "Examination of projections – SAE 3400":"To examine the prospective financial information (projections or forecast) of "+c.name+(det?" ("+det+")":"")+", in accordance with SAE 3400, ‘The Examination of Prospective Financial Information’.",
+    "Assurance report / certificate – SAE 3000":"To carry out an assurance engagement on "+(det||"the subject matter agreed with you")+" and issue our report or certificate, in accordance with SAE 3000, ‘Assurance Engagements Other than Audits or Reviews of Historical Financial Information’.",
+    "Agreed-upon procedures – SRS 4400":"To perform the procedures agreed with you"+(det?" ("+det+")":"")+" and report our factual findings, in accordance with SRS 4400, ‘Engagements to Perform Agreed-upon Procedures Regarding Financial Information’.",
+    "Compilation of financial statements – SRS 4410":"To compile the financial statements of "+c.name+" "+span+", in accordance with SRS 4410 (Revised), ‘Compilation Engagements’.",
+    "Representation before tax authorities":"To prepare and file submissions in response to "+(det?"the notice or proceedings referred to ("+det+")":"the notice or proceedings referred to us")+", and to represent you before the authority concerned, under the law that applies to the year in question (for income tax, the Income-tax Act, 1961 for years up to 2025-26 and the Income-tax Act, 2025 from tax year 2026-27).",
+  };
+  map["Notice reply"]=map["Representation before tax authorities"]; // letters saved before the service was renamed
+  return map[w]||("To provide the following service: "+(w==="Other"?det:base)+".");
+}
+
+var FRAMEWORKS={
+  "AS":"the Accounting Standards specified under Section 133 of the 2013 Act read with the Companies (Accounting Standards) Rules, 2021, and Schedule III to the 2013 Act",
+  "IndAS":"the Indian Accounting Standards (Ind AS) specified under Section 133 of the 2013 Act read with the Companies (Indian Accounting Standards) Rules, 2015, and Schedule III to the 2013 Act",
+  "ICAI-AS":"the Accounting Standards issued by the Institute of Chartered Accountants of India, as applicable to the entity"
+};
+// Address lines: as typed on separate lines, otherwise comma parts packed into lines of about 45 characters.
+function addrLines(a){
+  a=String(a||"").trim(); if(!a) return [];
+  if(/\n/.test(a)) return a.split(/\s*\n\s*/).filter(Boolean);
+  var out=[], cur="";
+  a.split(/\s*,\s*/).filter(Boolean).forEach(function(p){ if(cur&&(cur+", "+p).length>45){out.push(cur+",");cur=p;} else cur=cur?cur+", "+p:p; });
+  if(cur) out.push(cur); return out;
+}
+function parts(l, ctx){
+  var F=ctx.firm||{partners:[]};
+  var c=ctx.client, ws=ctx.works, tot=ws.reduce(function(a,e){return a+e.fee;},0);
+  var audit=ws.some(function(e){return /^Statutory audit|^Tax audit/.test(e.name);}), stat=ws.some(function(e){return /^Statutory audit/.test(e.name);});
+  var co=c.type==="Company"||c.type==="LLP"||c.type==="Foreign company", you=co?"the "+(c.type==="LLP"?"LLP":"Company"):"you";
+  var You=you.charAt(0).toUpperCase()+you.slice(1), mgmt=co?"Management":"You";
+  var endY=l.fromFY+l.years, sec=0, H=function(t){sec++;return '<h3>'+sec+'. '+t+'</h3>';};
+  var addr=addrLines(l.address).map(esc).join("<br>");
+  var svcNames=ws.map(function(e){return e.name.replace(/ FY \d{4}-\d{2}$/,"").replace(/ \(.*\)$/,"");}).filter(function(x,i,a){return a.indexOf(x)===i;});
+  var svcText=svcNames.length>1?svcNames.slice(0,-1).join(", ")+" and "+svcNames[svcNames.length-1]:(svcNames[0]||"professional services");
+  var fySpan=l.years>1?"FY "+fyLabel(l.fromFY)+" to FY "+fyLabel(l.fromFY+l.years-1):"FY "+fyLabel(l.fromFY);
+  var dear=/^(Individual|HUF)$/.test(c.type)&&l.signName?"Dear "+esc(l.signName)+",":"Dear Sir / Madam,";
+  var contact=[F.phone?"Phone: "+esc(F.phone):"",F.email?"Email: "+esc(F.email):""].filter(Boolean).join("  |  ");
+  var head='<header class="lh"><div class="lh-firm">'+esc(F.name)+'</div><div class="lh-sub">Chartered Accountants</div>'+(F.address?'<div class="lh-addr">'+esc(F.address)+'</div>':'')+(contact?'<div class="lh-addr">'+contact+'</div>':'')+'</header>'+
+    '<div class="lh-meta"><span>Ref: '+esc(l.ref)+'</span><span>Date: '+esc(l.created)+'</span></div>';
+  var h='<h2 class="lt-title">Engagement Letter</h2>'+
+    '<p>To<br>'+(l.addressee?esc(l.addressee)+'<br>':'')+'<b>'+esc(c.name)+'</b>'+(addr?'<br>'+addr:'<br><span class="missing">Address not entered</span>')+'</p>'+
+    '<p class="lt-subj"><b>Sub: Engagement letter for '+esc(svcText)+' for '+fySpan+'</b></p>'+
+    '<p>'+dear+'</p>'+
+    '<p>This Engagement Letter (the ‘Agreement’) confirms the terms and conditions on which '+esc(F.name)+' (‘we’, ‘us’ or ‘the Firm’) has been engaged to perform the services stated below (the ‘Services’) for '+esc(c.name)+(co?' (‘the '+(c.type==="LLP"?"LLP":"Company")+'’)':' (‘you’)')+'.</p>'+
+    H('Scope of work / Services')+'<p>You have requested that we perform the work outlined below in relation to '+(l.years>1?'the '+l.years+' years commencing from the financial year '+fyLabel(l.fromFY):'the financial year '+fyLabel(l.fromFY))+'.</p><ul class="svc">'+
+    ws.map(function(e){return '<li>'+esc(serviceLine(e,c,l))+'</li>';}).join("")+'</ul>';
+  if(audit){
+    // SA 210, para 10: (a) objective and scope, (b) auditor's responsibilities, (c) management's responsibilities,
+    // (d) the applicable financial reporting framework, (e) expected form and content of reports, and that they may differ.
+    var taxAud=ws.some(function(e){return /^Tax audit/.test(e.name);});
+    h+=H('Objective and scope of the audit')+'<ol class="cl">'+
+      (stat?'<li>Our audit will be conducted with the objective of expressing an opinion on whether the financial statements give the information required by the 2013 Act in the manner so required, and give a true and fair view, in conformity with the accounting principles generally accepted in India, of the state of affairs of '+you+' as at 31st March of each year and its profit or loss and cash flows for the year ended on that date.</li>':
+        '<li>Our audit will be conducted with the objective of expressing an opinion on whether the financial statements give a true and fair view in accordance with the applicable financial reporting framework.</li>')+
+      (taxAud?'<li>The tax audit will be conducted with the objective of reporting whether the books of account are properly maintained and whether the particulars to be furnished in the statement of particulars are true and correct, in the form prescribed under the Income-tax law applicable to the year.</li>':'')+
+      '<li>We will conduct our audit in accordance with the Standards on Auditing (SAs) issued by the Institute of Chartered Accountants of India (ICAI)'+(stat?', deemed to be prescribed under Section 143(10) of the 2013 Act':'')+'. The scope of the audit includes evaluating the appropriateness of accounting policies used, the reasonableness of accounting estimates made by '+mgmt.toLowerCase()+', and the overall presentation of the financial statements. It involves examination of evidence on a test-check basis, having regard to materiality.</li></ol>';
+    h+=H('Our responsibilities as auditor')+'<ol class="cl">'+
+      '<li>The SAs require us to comply with ethical requirements and to plan and perform the audit to obtain sufficient appropriate audit evidence, so as to obtain reasonable, rather than absolute, assurance about whether the financial statements as a whole are free from material misstatement, whether due to fraud or error.</li>'+
+      '<li>We will comply with the Code of Ethics (13th edition) issued by the ICAI, applicable from 1 April 2026, including its independence requirements, and with the Standard on Quality Control (SQC) 1, which continues to apply until the Standards on Quality Management (SQM 1 and SQM 2) become mandatory.</li>'+
+      '<li>Because of the inherent limitations of an audit, together with the inherent limitations of internal control, there is an unavoidable risk that some material misstatements may not be detected, even though the audit is properly planned and performed in accordance with the SAs.</li>'+
+      '<li>In making our risk assessments, we consider internal control relevant to the preparation of the financial statements in order to design audit procedures that are appropriate in the circumstances'+(stat?'; we will also report on the adequacy and operating effectiveness of internal financial controls with reference to financial statements as required by Section 143(3)(i) of the 2013 Act':', but not for the purpose of expressing an opinion on the effectiveness of internal control')+'. We will communicate to '+(co?'those charged with governance':'you')+' in writing any significant deficiencies in internal control that we identify during the audit, as required by SA 265.</li>'+
+      (stat?'<li>If, in the course of our duties, we have reason to believe that an offence involving fraud is being or has been committed against '+you+' by its officers or employees, we shall report the matter as required under Section 143(12) of the 2013 Act. Such reporting, made in good faith, is not a breach of client confidentiality.</li>':'')+'</ol>';
+    h+=H(/^(Individual|HUF)$/.test(c.type)?"Client’s responsibility":"Management’s responsibility")+'<p>Our audit will be conducted on the basis that '+(co?'management and, where appropriate, the Board of Directors acknowledge and understand that they are':'you acknowledge and understand that you are')+' responsible for:</p><ol class="cl alpha">'+
+      '<li>preparing financial statements that give a true and fair view, with adequate disclosures, in accordance with the applicable financial reporting framework;</li>'+
+      '<li>designing, implementing and maintaining internal controls necessary for financial statements free from material misstatement, whether due to fraud or error'+(stat?', and evaluating the adequacy and operating effectiveness of internal financial controls':'')+';</li>'+
+      '<li>giving us unrestricted and timely access to all records, documents and persons we consider necessary, and any additional information we request for the audit;</li>'+
+      '<li>identifying and ensuring compliance with the laws and regulations applicable to '+(co?'its':'your')+' activities;</li>'+
+      '<li>informing us of all allegations of financial impropriety, and any communications from regulators about non-compliance or deficiencies in financial reporting;</li>'+
+      (stat?'<li>informing us of any delay in transferring amounts required to be transferred to the Investor Education and Protection Fund, and whether any director is disqualified under Section 164(2) of the 2013 Act as on 31st March of each year, supported by written representations from the directors;</li>':'')+
+      '<li>correcting misstatements we identify, and providing written representations at the end of the engagement.</li></ol>'+
+      '<p>Failure to provide the information or access described above may cause us to delay our report, modify our procedures, or terminate this engagement.</p>';
+    h+=H('Applicable financial reporting framework')+'<p>The financial statements will be prepared in accordance with '+FRAMEWORKS[l.framework||(co?"AS":"ICAI-AS")]+', which is the applicable financial reporting framework for '+you+'. Our opinion will be expressed with reference to this framework.</p>';
+    h+=H('Form and content of our reports')+'<p>'+(stat?'We expect to issue an Independent Auditor’s Report on the financial statements under Section 143 of the 2013 Act, in the form set out in SA 700 (Revised), including, where applicable, the report under the Companies (Auditor’s Report) Order in force and the report on internal financial controls with reference to financial statements under Section 143(3)(i).':'We expect to issue an independent auditor’s report on the financial statements in the form set out in SA 700 (Revised).')+(taxAud?' We will issue '+taxAuditReport(l)+'.':'')+' Our reports and certificates will carry a Unique Document Identification Number (UDIN) as required by the ICAI.</p>'+
+      '<p>There may be circumstances in which a report may differ from its expected form and content. Depending on our findings, we may need to modify our opinion (SA 705 (Revised)), or include an Emphasis of Matter or Other Matter paragraph (SA 706 (Revised)) or a section on material uncertainty related to going concern (SA 570 (Revised)). If so, we will discuss the reasons with '+(co?'management and those charged with governance':'you')+' before the report is issued.</p>';
+    h+='<p>If '+you+' intend'+(co?'s':'')+' to publish or reproduce the financial statements together with our report, or otherwise refer to the Firm, in a document containing other information, '+you+' will give us a draft of the entire document before printing, include any changes we require to references to us or our report, and obtain our approval before it is distributed.</p>';
+    if(stat) h+=H('Independence and other services')+'<p>Our appointment is subject to our eligibility under Sections 139 and 141 of the 2013 Act, for which we have given our written consent and certificate. In accordance with Section 144 of the 2013 Act, we will not render, directly or indirectly, to the Company or its holding or subsidiary company, any of the services listed in that section, including accounting and book keeping, internal audit, design and implementation of any financial information system, actuarial, investment advisory, investment banking, outsourced financial services and management services. Any other services will be provided only with the approval of the Board of Directors or the Audit Committee, as applicable.</p>';
+    h+='<p>Where we succeed another auditor, we will communicate in writing with the previous auditor before accepting this appointment, as required by Clause (8) of Part I of the First Schedule to the Chartered Accountants Act, 1949.'+(l.years>1?' As this engagement covers more than one year, we will assess each year whether its terms need to be revised and will inform '+you+' of any changes.':'')+'</p>';
+  } else {
+    if(ws.some(function(e){return !/ – (SRE|SAE|SRS|SA) \d{3,4}/.test(e.name);})) h+=H(/^(Individual|HUF)$/.test(c.type)?"Client’s responsibility":"Management’s responsibility")+'<p>'+You+' will provide us with complete and accurate information, documents and explanations in time to meet the due dates, and will inform us promptly of any notice or communication received from a tax or regulatory authority. '+You+' remain'+(co?'s':'')+' responsible for the accuracy of the books of account and of the returns and documents filed on '+(co?'its':'your')+' behalf. We will not be responsible for interest, late fees or penalties arising from delays in receiving information.</p>';
+    h+=H('Professional standards')+'<p>We will perform the Services in accordance with the Code of Ethics (13th edition) issued by the ICAI, applicable from 1 April 2026, and with the other pronouncements of the ICAI that apply to them.</p>';
+  }
+  h+=specialSections(l,c,ws,{H:H,you:you,You:You,co:co,mgmt:mgmt,span:spanFY(l)});
+  h+=H('Working papers')+'<p>Working papers, files and electronic documents prepared by us are the property of the Firm and will be retained in accordance with the Firm’s policies. The data received from '+you+' to prepare them remains '+(co?'its':'your')+' confidential information and will not be disclosed to any third party without prior consent, except as set out below or as required by law. Either of us may use electronic media, including our client portal, to correspond or transmit information.</p>';
+  h+=H('Confidentiality of information')+'<p>We will hold in confidence all information obtained from '+you+' and use it only to perform the Services. We may share it, in confidence, with our partners and personnel who are bound to protect it, and where we are required by law or a competent regulatory authority, or with our professional indemnity insurers or advisers. We will refer any part of this work to another Chartered Accountant only with '+(co?'the '+(c.type==="LLP"?"LLP":"Company")+'’s':'your')+' prior consent. This is in keeping with the principle of confidentiality in the Code of Ethics and Clause (1) of Part I of the Second Schedule to the Chartered Accountants Act, 1949.</p>'+
+    '<p>If, in the course of our work, we become aware of any non-compliance or suspected non-compliance with laws and regulations, we will respond as required by the Code of Ethics. This may include discussing the matter with '+(co?'management and those charged with governance':'you')+' and, where the Code or the law requires, reporting it to an appropriate authority. Such reporting, made in good faith, will not be a breach of confidentiality.</p>';
+  if(audit) h+=H('Regulatory reviews')+'<p>Our audit process is subject to Peer Review, or review by the Quality Review Board under the Chartered Accountants Act, 1949, or by any other regulatory body. The reviewer may inspect, examine or take abstracts of our working papers.</p>';
+  h+=H('Data protection')+'<p>We may process information that can be linked to individuals (‘Personal Data’) to perform the Services. We will do so in accordance with the Digital Personal Data Protection Act, 2023 and our professional obligations, and will require any service provider processing it for us to do the same. We may use technology, including cloud-based and automated tools, in performing the Services, with safeguards to protect the confidentiality of '+(co?'its':'your')+' information as required by the Code of Ethics. '+You+' confirm'+(co?'s':'')+' that '+(co?'it has':'you have')+' the authority to share this Personal Data with us.</p>';
+  h+=H('Limitation of liability')+'<p>Except to the extent finally determined to have resulted from our gross negligence or wilful misconduct, the Firm’s maximum liability for any reason relating to the Services shall be limited to the fees paid for the service giving rise to the liability. '+(audit?You+' will indemnify the Firm and its personnel against claims, liabilities, costs and expenses arising from any misrepresentation or wilful withholding of information by '+(co?'management':'you')+'.':You+' will indemnify and hold harmless the Firm and its personnel from claims, liabilities, costs and expenses relating to the Services, including those arising from any misrepresentation by '+(co?'management':'you')+'.')+' Nothing in this clause limits any liability that cannot be limited under law, including under the Companies Act, 2013, or our obligations under the Chartered Accountants Act, 1949.</p>';
+  h+=H('Fees')+'<p>Our fees for the scope of work above will be as follows:</p><div class="wrap"><table class="lt"><tr><th>Sr. No.</th><th>Service rendered</th><th class="r">Amount in ₹</th></tr>'+
+    ws.map(function(e,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(e.name.replace(/ FY \d{4}-\d{2}$/,""))+'</td><td class="r num">'+(l.feeMode==="agreed"?"As mutually agreed":Number(e.fee).toLocaleString("en-IN"))+'</td></tr>';}).join("")+
+    (l.feeMode==="agreed"?'':'<tr class="lt-tot"><td></td><td>Total</td><td class="r num">'+Number(tot).toLocaleString("en-IN")+'</td></tr>')+'</table></div>'+
+    '<p class="small">* Exclusive of Goods and Services Tax.'+(l.years>1?'<br>** The above fees are subject to change by mutual discussion for years after FY '+fyLabel(l.fromFY)+'.':'')+'</p>'+
+    '<p>In addition, '+you+' will reimburse direct out-of-pocket expenses such as conveyance, photocopying, printing, outstation travel, lodging and boarding, and third-party services engaged with '+(co?'its':'your')+' prior approval. GST and other statutory levies will be charged separately. Our bills are payable on presentation. In line with the Code of Ethics, our fees are not contingent on the findings or results of our work. Fees are based on the level of staff and time required, and will be reviewed each year. If the scope changes, or difficulty in obtaining information causes additional work, we will discuss incremental fees with '+you+' promptly.</p>';
+  h+=H('Termination')+'<p>We may terminate this Agreement, or any particular Service, immediately on written notice if we reasonably determine that we can no longer provide the Services in accordance with applicable law or our professional obligations, including the independence and other requirements of the Code of Ethics. '+You+' shall pay for all work in progress, services performed and expenses incurred up to the effective date of termination, within 30 days of our invoice.</p>';
+  h+=H('Governing law and dispute resolution')+'<p>This Agreement shall be governed by the laws of India. Any dispute relating to this Agreement or the Services shall be subject to the jurisdiction of the courts at '+esc(l.jurisdiction||"—")+'.</p>';
+  if(co) h+=H('Right to Information Act, 2005')+'<p>If a request under the Right to Information Act, 2005 requires disclosure of any information provided by the Firm, '+you+' will promptly notify and consult us before disclosing it, apply any relevant exemptions, and reproduce in full any disclaimer we have included.</p>';
+  h+=H('Agreement of terms')+'<p>'+(stat?'Pursuant to this letter, we will audit and report on the financial statements of '+you+' for the financial period(s) beginning April 1, '+l.fromFY+' and ending March 31, '+endY+', until either of us terminates this Agreement. ':'')+'If these arrangements are acceptable, please sign this letter to confirm.</p>';
+  var signed=l.status==="Signed", pt=F.partners[l.partner||0]||F.partners[0]||{name:"",mrn:""};
+  var sigL='<p>Yours faithfully,<br>For <b>'+esc(F.name)+'</b><br>Chartered Accountants<br>FRN: '+esc(F.frn)+demoTag(F.frn)+'</p><p class="sig-name">'+esc(pt.name)+'<br><span class="muted small">Partner<br>Membership No. '+esc(pt.mrn)+demoTag(pt.mrn)+'</span></p><p class="small">Place: '+esc(F.place)+'<br>Date: '+l.created+'</p>';
+  var sigR='<p>Accepted and agreed<br>'+(c.type!=="Individual"?'For ':'')+'<b>'+esc(c.name)+'</b>'+(l.cin?'<br>'+esc(l.cinLabel||"CIN")+': <span class="num">'+esc(l.cin)+'</span>':'')+(l.pan?'<br>PAN: <span class="num">'+esc(l.pan)+'</span>':'')+'</p>'+
+    (signed?'<p class="sig-name">'+esc(l.signedBy)+'<br><span class="muted small">'+(l.signDesig?esc(l.signDesig)+'<br>':'')+(l.signId?''+esc(l.signIdLabel||"DIN")+': '+esc(l.signId)+'<br>':'')+'Signed electronically</span></p><p class="small">Place: '+esc(l.place||"")+'<br>Date: '+l.signedAt+'</p>':
+      '<p class="sig-blank">'+(l.signName?esc(l.signName):'Authorised signatory')+(l.signDesig?'<br>'+esc(l.signDesig):'')+(l.signId?'<br>'+esc(l.signIdLabel||"DIN")+': '+esc(l.signId):'')+'</p><p class="small">Place:<br>Date:</p>')+'';
+  return {head:head, body:h, sigL:sigL, sigR:sigR, sigs:'<div class="sigs"><div>'+sigL+'</div><div>'+sigR+'</div></div>'};
+}
+/* The editable body: the CA's edited text while a draft, the issued copy once sent. */
+function bodyOf(l, ctx){ if(l.status!=="Draft"&&l.issuedHtml) return l.issuedHtml; return l.customHtml||parts(l,ctx).body; }
+function full(l, ctx, opts){
+  var p=parts(l,ctx), editing=opts&&opts.editing;
+  return '<article class="letter" aria-label="Engagement letter">'+p.head+
+    '<div class="lt-body"'+(editing?' id="ltEdit" contenteditable="true" spellcheck="true"':'')+'>'+bodyOf(l,ctx)+'</div>'+p.sigs+'</article>';
+}
+var api={parts:parts, full:full, bodyOf:bodyOf, fyLabel:fyLabel, FRAMEWORKS:FRAMEWORKS, esc:esc};
+if(typeof module==="object"&&module.exports) module.exports=api; else root.LetterKit=api;
+})(this);
+
+};
+__defs['deed']=function(module,exports,require){
+/* Partnership deed text, for the browser (window.DeedKit) and Node (require).
+   Built on the Indian Partnership Act, 1932, the Income-tax Act, 2025 (section 35(e) for partners' interest and
+   remuneration), the Arbitration and Conciliation Act, 1996, the Mediation Act, 2023 and the Limited Liability
+   Partnership Act, 2008. Every clause is a draft for professional review. */
+(function (root) {
+"use strict";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+var ORD=["First","Second","Third","Fourth","Fifth","Sixth","Seventh","Eighth","Ninth","Tenth"];
+function partyName(i){ return i<ORD.length ? "Party of the "+ORD[i]+" Part" : "Party No. "+(i+1); }
+function inr(n){ n=Number(n)||0; return "Rs. "+n.toLocaleString("en-IN")+"/-"; }
+function pct(n){ n=Number(n)||0; return (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,"")+"%"; }
+function list(names){ return names.length>1 ? names.slice(0,-1).join(", ")+" and "+names[names.length-1] : (names[0]||""); }
+function full(p){ return ((p.title?p.title+" ":"")+(p.name||"")).trim(); }
+function isBody(p){ return p.as==="company"||p.as==="llp"; }
+/* How a partner is named in clauses and tables. */
+function who(p){
+  if(isBody(p)) return "M/s "+(p.entity||"[name]");
+  return full(p)+(p.as==="huf"?" (Karta of "+(p.entity||"[name of HUF]")+")":"");
+}
+function partyText(p,i){
+  var pan=p.pan?', holding PAN '+esc(p.pan):'', tag=' (hereinafter called the “'+partyName(i)+'”);';
+  if(isBody(p)) return '<b>M/s '+esc(p.entity||"[name]")+'</b>, '+(p.as==="llp"?'a limited liability partnership registered under the Limited Liability Partnership Act, 2008':'a company incorporated under the Companies Act')+
+    ', having its registered office at '+esc(p.address||"[address]")+pan+', acting through '+esc(full(p)||"[name]")+', its authorised signatory, authorised by a resolution of its '+(p.as==="llp"?'partners':'Board of Directors')+tag;
+  var base='<b>'+esc(full(p))+'</b>, '+esc(p.relation||"S/o")+' '+esc(p.relName||"[name]")+', aged '+esc(p.age||"[age]")+' years, residing at '+esc(p.address||"[address]");
+  if(p.as==="huf") return base+', for and on behalf of <b>'+esc(p.entity||"[name of HUF]")+'</b>, a Hindu undivided family, as its Karta'+(p.pan?', the family holding PAN '+esc(p.pan):'')+tag;
+  return base+pan+tag;
+}
+
+function parts(d){
+  var P=d.partners||[], n=P.length, sec=0, M=d.minor||null;
+  var H=function(t){sec++;return '<h3>'+sec+'. '+t+'</h3>';};
+  var firm="M/s "+esc(d.firmName||"[Name of the firm]");
+  var working=P.filter(function(p){return p.working&&!isBody(p);});
+  var names=function(arr){return list(arr.map(function(p){return esc(who(p));}));};
+  var pick=function(i){var k=parseInt(i,10);return (k>=0&&P[k])?P[k]:null;};
+  var mp=d.mp?pick(d.mpIndex):null, prem=d.premises?pick(d.premOwner):null, prop=d.property?pick(d.propOwner):null;
+  var minorName=M?esc(((M.title?M.title+" ":"")+(M.name||"[name of the minor]")).trim()):"";
+
+  var h='<h2 class="lt-title">PARTNERSHIP DEED</h2>';
+  h+='<p>This Deed of Partnership is made at '+esc(d.place||"[place]")+' on '+esc(d.date||"[date]")+' between:</p>';
+  h+='<ol class="cl">'+P.map(function(p,i){return '<li>'+partyText(p,i)+'</li>';}).join("")+'</ol>';
+  h+='<p>Each of the parties is hereinafter referred to as a “Partner” and together as the “Partners”, which expressions shall, unless repugnant to the context, include their respective legal heirs, legal representatives, successors, executors and permitted assigns.</p>';
+  h+='<p><b>WHEREAS</b> the Partners have agreed to carry on the business of '+esc(d.business||"[nature of business]")+' in partnership with effect from '+esc(d.commence||d.date||"[date]")+', under the name and style of '+firm+';</p>';
+  if(M) h+='<p><b>AND WHEREAS</b> the Partners have agreed to admit '+minorName+', a minor, to the benefits of the partnership on the terms set out below;</p>';
+  h+='<p><b>AND WHEREAS</b> it is considered expedient to reduce into writing the terms and conditions agreed between the Partners;</p>';
+  h+='<p><b>NOW THIS DEED WITNESSES</b> and the Partners hereby agree as follows:</p>';
+
+  h+=H('Name and place of business')+'<p>The business of the partnership shall be carried on under the name and style of '+firm+' (hereinafter called “the Firm”), with its principal place of business at '+esc(d.address||"[address]")+'. The Firm may carry on business at such other place or places, and open such branches, as the Partners may mutually decide from time to time.</p>';
+  h+=H('Nature of business')+'<p>The business of the Firm shall be '+esc(d.business||"[nature of business]")+'. The Firm may also carry on any other lawful business as the Partners may mutually agree in writing.</p>';
+  h+=H('Commencement and duration')+'<p>The partnership shall be deemed to have commenced on '+esc(d.commence||d.date||"[date]")+'. '+
+    (d.duration==="term" ? 'It shall continue for a period of '+esc(d.termYears||"[number]")+' years from that date and, if continued thereafter, shall be a partnership at will on the same terms, so far as they are applicable, as provided in section 17(b) of the Indian Partnership Act, 1932.'
+    : d.duration==="venture" ? 'It is constituted for the particular venture of '+esc(d.venture||"[venture]")+' and shall come to an end on its completion, unless the Partners agree to continue it, as provided in section 8 of the Indian Partnership Act, 1932.'
+    : 'The partnership shall be a partnership at will within the meaning of section 7 of the Indian Partnership Act, 1932.')+'</p>';
+
+  var totCap=P.reduce(function(a,p){return a+(Number(p.capital)||0);},0);
+  h+=H('Capital')+(totCap>0
+    ? '<p>The initial capital of the Firm shall be '+inr(totCap)+', contributed by the Partners as follows:</p><table class="lt"><tr><th>Sr. No.</th><th>Name of the Partner</th><th class="r">Capital (Rs.)</th></tr>'+
+      P.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(who(p))+'</td><td class="r">'+(Number(p.capital)||0).toLocaleString("en-IN")+'</td></tr>';}).join("")+
+      '<tr class="lt-tot"><td></td><td>Total</td><td class="r">'+totCap.toLocaleString("en-IN")+'</td></tr></table><p>Any further capital required for the business shall be contributed by the Partners in such proportion as they may mutually agree. The capital and current accounts of each Partner shall be maintained in the books of the Firm.</p>'
+    : '<p>The capital required for the business shall be contributed by the Partners from time to time in such proportion as they may mutually agree, and shall be credited to their respective capital accounts in the books of the Firm.</p>');
+
+  if(prop) h+=H('Property brought in as capital')+'<p>'+esc(who(prop))+' brings into the Firm, as part of his or her capital contribution, '+esc(d.propDesc||"[description of the property]")+', valued by mutual agreement at '+inr(d.propValue)+', which shall be credited to his or her capital account. From the date of this Deed the said property shall be the property of the Firm within the meaning of section 14 of the Indian Partnership Act, 1932, and shall be held and used exclusively for the purposes of the business of the Firm. '+esc(who(prop))+' shall execute such further documents as may be required to vest the property in the Firm.</p>';
+
+  var r=Number(d.interest)||0;
+  h+=H('Interest on capital')+(r>0
+    ? '<p>Simple interest at the rate of '+pct(r)+' per annum shall be credited to each Partner on the credit balance of the Partner’s capital account'+(d.interestDebit?', and charged at the same rate on any debit balance,':'')+' and shall be debited to the profit and loss account of the Firm. The rate of interest shall not exceed the rate allowable under section 35(e) of the Income-tax Act, 2025, or the corresponding provision of the law in force for the relevant year, which is at present twelve per cent simple interest per annum. The Partners may by mutual agreement in writing reduce or waive interest for any year.</p>'
+    : '<p>No interest shall be payable to or by the Partners on the balances in their capital accounts, unless the Partners mutually agree otherwise in writing.</p>');
+
+  if(d.loans){ var lr=Number(d.loanRate)||0;
+    h+=H('Loans from partners')+'<p>Any Partner may, with the consent of the other Partners, advance money to the Firm over and above his or her capital. Such advances shall be credited to a separate loan account and shall not be treated as capital. '+
+      (lr>0?'They shall carry simple interest at '+pct(lr)+' per annum, not exceeding the rate allowable under section 35(e) of the Income-tax Act, 2025, or the corresponding provision of the law in force. ':'They shall not carry interest unless the Partners agree otherwise in writing. ')+
+      'On dissolution, such advances shall be repaid before the capital of the Partners, as provided in section 48(b) of the Indian Partnership Act, 1932.</p>'; }
+
+  h+=H('Working partners')+(working.length
+    ? '<p>'+names(working)+(working.length>1?' shall be the working partners':' shall be the working partner')+' and shall actively engage in conducting the affairs of the Firm. '+(working.length<n?'The other Partners shall not be bound to take part in its day-to-day business and shall not be entitled to remuneration. ':'')+'The working partners may divide the work of the Firm among themselves as they consider fit.</p>'
+    : '<p>None of the Partners is required to take part in the day-to-day conduct of the business, and no remuneration shall be payable to any Partner.</p>');
+
+  if(d.mp&&mp) h+=H('Managing partner')+('<p>'+esc(who(mp))+' shall be the managing partner of the Firm and shall be responsible for the day-to-day management of its business, subject to the overall control of all the Partners. The managing partner shall sign and verify the returns of income and other statutory returns, forms and documents of the Firm, as permitted by law, and shall report on the affairs of the Firm to the other Partners at such intervals as they may agree.</p>');
+  h+=H('Decision-making')+'<p>Ordinary matters connected with the business of the Firm shall be decided by a majority of the Partners. No change shall be made in the nature of the business, and no new partner shall be admitted, without the consent of all the Partners, as provided in sections 12(c) and 31 of the Indian Partnership Act, 1932. The consent of all the Partners shall also be required to borrow money for the Firm, to sell or dispose of the whole or a substantial part of the business or major assets of the Firm, and to change the profit-sharing ratio.</p>';
+
+  if(working.length && d.remMode!=="none"){
+    h+=H('Remuneration of working partners')+'<p>In consideration of the services rendered by them, the working partners shall be entitled to remuneration as authorised by this Deed, in accordance with section 35(e) of the Income-tax Act, 2025, or the corresponding provision of the law in force for the relevant year.</p>';
+    if(d.remMode==="fixed"){
+      h+='<p>The monthly remuneration payable to each working partner shall not exceed the following amounts:</p><table class="lt"><tr><th>Sr. No.</th><th>Name of the working partner</th><th class="r">Remuneration per month (Rs.)</th></tr>'+
+        working.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(who(p))+'</td><td class="r">'+(Number(p.rem)||0).toLocaleString("en-IN")+'</td></tr>';}).join("")+
+        '</table><p>The aggregate remuneration to all the working partners for a tax year shall not exceed the amount allowable as a deduction under that provision, computed on the book profit of the Firm. If the remuneration payable under the above table exceeds that amount, the remuneration of each working partner shall be reduced proportionately.</p>';
+    } else {
+      h+='<p>The aggregate remuneration payable to all the working partners for each tax year shall be the maximum amount allowable as a deduction under that provision, computed on the book profit of the Firm (including the minimum amount allowable where there is a loss or a book profit below the prescribed limit). It shall be divided among the working partners '+(working.length>1?(d.remSplit==="profit"?'in the ratio in which they share profits':'equally'):'')+(working.length>1?'.':'and paid to '+names(working)+'.')+'</p>';
+    }
+    h+='<p>Remuneration may be drawn monthly on account and shall be adjusted when the accounts are finalised for the year. The Partners may by mutual agreement in writing decide to pay a lower amount for any year.</p>';
+  }
+
+  var shareTot=P.reduce(function(a,p){return a+(Number(p.share)||0);},0)+(M?Number(M.share)||0:0);
+  h+=H('Sharing of profits and losses')+'<p>The net profit or loss of the Firm, after providing for all business expenses, interest and remuneration to working partners, shall be shared '+(M?'':'by the Partners ')+'in the following proportion:</p>'+
+    '<table class="lt"><tr><th>Sr. No.</th><th>Name</th><th class="r">Share</th></tr>'+P.map(function(p,i){return '<tr><td>'+(i+1)+'</td><td>'+esc(who(p))+'</td><td class="r">'+pct(p.share)+'</td></tr>';}).join("")+
+    (M?'<tr><td>'+(n+1)+'</td><td>'+minorName+' (minor, admitted to the benefits of partnership)</td><td class="r">'+pct(M.share)+'</td></tr>':'')+
+    '<tr class="lt-tot"><td></td><td>Total</td><td class="r">'+pct(shareTot)+'</td></tr></table>'+
+    (M?'<p>Losses shall be borne by the Partners in the ratio of their shares among themselves. The share of the minor shall bear losses only to the extent stated in the clause on the minor below.</p>':'');
+
+  if(M) h+=H('Minor admitted to the benefits of partnership')+'<p>With the consent of all the Partners, '+minorName+', '+esc(M.relation||"S/o")+' '+esc(M.relName||"[name]")+', aged '+esc(M.age||"[age]")+' years, represented by '+esc(M.guardian||"[name of guardian]")+' as natural or legal guardian, is admitted to the benefits of the partnership under section 30 of the Indian Partnership Act, 1932, on the following terms:</p><ol class="cl alpha">'+
+    '<li>the minor shall be entitled to '+pct(M.share)+' of the profits of the Firm and to such share of its property as may be agreed;</li>'+
+    '<li>the minor’s share shall be liable for the acts of the Firm, but the minor shall not be personally liable for any such act, as provided in section 30(3);</li>'+
+    '<li>the minor may have access to, and inspect and copy, any of the accounts of the Firm, as provided in section 30(2);</li>'+
+    '<li>the minor shall not take part in the conduct of the business and shall not be entitled to remuneration;</li>'+
+    '<li>within six months of attaining majority, or of first learning of the admission, whichever is later, the minor may give public notice electing to become or not to become a partner, failing which he or she shall become a partner on the expiry of that period, as provided in section 30(5).</li></ol>';
+
+  h+=H('Books of account and accounting year')+'<p>Proper books of account shall be maintained on the mercantile (accrual) basis and kept at the principal place of business of the Firm. Every Partner shall have access to, and may inspect and copy, any of the books of the Firm, as provided in section 12(d) of the Indian Partnership Act, 1932. The accounting year of the Firm shall end on 31st March every year, when the accounts shall be closed and a profit and loss account and balance sheet prepared'+(d.audit?', and audited where required by law':'')+'.</p>';
+
+  if(d.drawings){ var dl=Number(d.drawLimit)||0, dr=Number(d.drawRate)||0;
+    h+=H('Drawings')+'<p>Each Partner may draw from the Firm, on account of his or her share of profit, remuneration and interest, '+(dl>0?'a sum not exceeding '+inr(dl)+' per month':'such sums as the Partners may mutually agree')+', or such other amount as all the Partners may agree in writing. All drawings shall be debited to the current account of the Partner. '+
+      (dr>0?'Simple interest at '+pct(dr)+' per annum shall be charged on drawings from the date of each drawing to the end of the accounting year and credited to the profit and loss account of the Firm.':'No interest shall be charged on drawings.')+'</p>'; }
+
+  var signers=P.filter(function(p){return p.bank;});
+  h+=H('Bank accounts')+'<p>The Firm may open and maintain one or more accounts with any bank or financial institution as the Partners may decide. The accounts shall be operated by '+(signers.length?names(signers):'the Partners')+(signers.length>1?(d.bankOp==="jointly"?', jointly':d.bankOp==="anytwo"?', any two of them jointly':', any one of them severally'):'')+'. They are authorised to sign all documents for opening and operating the accounts, and for availing credit facilities for the business of the Firm with the consent of all the Partners.'+(Number(d.payLimit)>0?' Payments shall be made through the bank accounts of the Firm as far as practicable, and any single payment or item of capital expenditure exceeding '+inr(d.payLimit)+' shall require the prior approval of all the Partners.':'')+' Every Partner shall be reimbursed the reasonable expenses actually incurred by him or her for the business of the Firm, on production of supporting evidence.</p>';
+
+  if(prem) h+=H('Business premises')+'<p>The business of the Firm is carried on from premises owned by '+esc(who(prem))+'. '+(Number(d.rent)>0?'The Firm shall pay '+esc(who(prem))+' rent of '+inr(d.rent)+' per month, or such other amount as the Partners may agree in writing, which shall be an expense of the Firm, after deduction of tax at source where the law requires. ':'The Firm may use the premises free of rent unless the Partners agree otherwise in writing. ')+'The use of the premises by the Firm shall not make them the property of the Firm, and they shall remain the property of the owner.</p>';
+
+  h+=H('Property of the Firm')+'<p>All property, rights and interests originally brought into the stock of the Firm, or acquired by purchase or otherwise by or for the Firm or with its money, for the purposes and in the course of its business, including its goodwill, shall be the property of the Firm and shall be held and used exclusively for the purposes of the business, as provided in sections 14 and 15 of the Indian Partnership Act, 1932. Any property of a Partner used by the Firm shall remain the property of that Partner unless the Partners agree otherwise in writing.</p>';
+  h+=H('Duties of partners')+'<p>Every Partner shall be just and faithful to the other Partners and render true accounts and full information of all things affecting the Firm to any Partner, as provided in section 9 of the Indian Partnership Act, 1932. Every Partner shall diligently attend to the business of the Firm, account for any profit derived from a transaction of the Firm or from the use of its property, name or business connection, and keep the Firm indemnified against his or her separate debts and liabilities.</p>';
+  h+=H('Restrictions on partners')+'<p>No Partner shall, without the prior written consent of all the other Partners:</p><ol class="cl alpha">'+
+    '<li>stand surety or give any guarantee on behalf of the Firm, or lend or give credit out of the money of the Firm to any person not dealing with the Firm;</li>'+
+    '<li>assign, mortgage or charge his or her share in the Firm, or introduce any person as a partner;</li>'+
+    '<li>compromise or relinquish any claim of the Firm, or transfer or create a charge on any immovable property of the Firm;</li>'+
+    '<li>carry on any business of the same nature as, or competing with, that of the Firm, or enter into any speculative transaction on behalf of the Firm;</li>'+
+    '<li>sell or dispose of the whole or a substantial part of the business or major assets of the Firm.</li></ol>';
+  h+=H('Borrowings')+'<p>The Firm may, with the consent of all the Partners, borrow money for the purposes of its business from banks, financial institutions, Partners, their relatives or other persons, on such terms and at such rate of interest as may be agreed, and may give security over its assets for such borrowings.</p>';
+  h+=H('Representation before authorities')+'<p>Each Partner shall be entitled to act on behalf of the Firm and to sign and verify returns, statements, applications, appeals, plaints, written statements and other documents, including those under the income-tax, goods and services tax and other laws, and to appoint advocates, chartered accountants and other authorised representatives to appear on behalf of the Firm before courts, tribunals and government authorities.'+(d.mp&&mp?' This is without prejudice to the duties of the managing partner set out above.':'')+'</p>';
+  if(d.ip) h+=H('Intellectual property')+'<p>All intellectual property developed for or by the Firm, including its name, brand, trademarks, designs, formulations, software, website, content and other proprietary information, shall belong exclusively to the Firm. No Partner shall use or allow the use of any such property for any purpose other than the business of the Firm, during the partnership or after ceasing to be a Partner, without the prior written consent of the other Partners.</p>';
+  if(d.conf){ var ns=Number(d.nsYears)||0;
+    h+=H('Confidentiality'+(ns>0?' and non-solicitation':''))+'<p>Each Partner shall keep confidential all information relating to the business of the Firm, including its customers, suppliers, prices, processes and accounts, both during the partnership and after ceasing to be a Partner, and shall use such information only for the business of the Firm, except where disclosure is required by law.'+
+      (ns>0?' For a period of '+esc(d.nsYears)+' year'+(ns===1?'':'s')+' after ceasing to be a Partner, a former Partner shall not solicit or entice away any customer or employee of the Firm.':'')+'</p>'; }
+  if(d.nonCompete) h+=H('Non-competition')+'<p>During the continuance of the partnership, no Partner shall carry on any business other than that of the Firm, as permitted by section 11(2) of the Indian Partnership Act, 1932. A Partner who ceases to be a Partner shall not carry on a business similar to that of the Firm within '+esc(d.ncArea||"[local limits]")+' for a period of '+esc(d.ncYears||"[number]")+' year'+(Number(d.ncYears)===1?'':'s')+' thereafter, which the Partners agree is reasonable, as permitted by section 36(2) of that Act.</p>';
+  if(d.insurance) h+=H('Insurance on the lives of partners')+'<p>The Firm may take policies of insurance on the lives of any of the Partners, including keyman insurance policies. The premium shall be paid by the Firm and charged to its profit and loss account, and all sums received under such policies shall belong to the Firm, unless the Partners agree otherwise in writing.</p>';
+
+  var settle = d.settle
+    ? 'in '+esc(d.settleInst||"[number]")+' equal monthly instalments, the first falling due one month after the date of %EV%'+(Number(d.settleRate)>0?', with simple interest at '+pct(d.settleRate)+' per annum on the amount outstanding from time to time':', without interest')+'. This agreement is a contract to the contrary for the purposes of section 37 of the Indian Partnership Act, 1932'
+    : 'within such period as may be mutually agreed';
+  var gwPay = d.gwMethod==="avg" ? ', including his or her share of the goodwill of the Firm valued as provided in the clause on goodwill,' : d.gwMethod==="none" ? '' : '';
+  h+=H('Admission of a new partner')+'<p>A new partner may be admitted into the Firm only with the consent of all the existing Partners, as provided in section 31 of the Indian Partnership Act, 1932, on such terms as may be agreed in writing.</p>';
+  h+=H('Retirement')+'<p>Any Partner may retire from the Firm by giving not less than '+esc(d.notice||"three")+' months’ notice in writing to all the other Partners'+(d.duration==="will"||!d.duration?', as provided in section 32(1)(c) of the Indian Partnership Act, 1932':'')+'. The retirement of a Partner shall not dissolve the Firm, which shall be continued by the remaining Partners. The retiring Partner shall be paid the balance standing to his or her credit in the books of the Firm, together with the share of profit up to the date of retirement'+gwPay+' '+settle.replace('%EV%','retirement')+'.</p>';
+  if(d.expel) h+=H('Expulsion of a partner')+'<p>A Partner may be expelled from the Firm by all the other Partners, acting in good faith, in exercise of the power conferred by this Deed as required by section 33(1) of the Indian Partnership Act, 1932, on any of the following grounds:</p><ol class="cl alpha">'+
+    '<li>fraud, dishonesty or misappropriation in the affairs of the Firm;</li><li>wilful or persistent breach of the terms of this Deed;</li><li>conviction for an offence involving moral turpitude;</li><li>conduct that is likely to bring the Firm into disrepute or seriously prejudice its business.</li></ol>'+
+    '<p>Before any expulsion, the Partner concerned shall be given written notice of the grounds and a reasonable opportunity of being heard. An expelled Partner shall be settled on the same terms as a retiring Partner.</p>';
+  h+=H('Death, insolvency or incapacity of a partner')+'<p>'+(n<3
+    ? 'The death or insolvency of a Partner shall not dissolve the Firm if, within three months, the remaining Partner admits the legal heir of the deceased Partner, or any other person, as a partner; in that case the business shall be continued on the terms of this Deed, so far as they are applicable. '
+    : 'The death or insolvency of a Partner shall not dissolve the Firm, which shall be continued by the remaining Partners on the terms of this Deed, so far as they are applicable. ')+'The legal heirs or legal representatives of a deceased Partner shall be entitled to the balance standing to his or her credit in the books of the Firm, together with the share of profit up to the date of death'+gwPay+(d.settle?' '+settle.replace('%EV%','death').replace(/\. This agreement.*$/,''):'')+', and shall be liable for any debit balance. They may be admitted as partners with the consent of all the surviving Partners.</p>'+
+    '<p>If a Partner becomes of unsound mind, or permanently incapable of performing his or her duties as a Partner for a continuous period of six months, the other Partners may, by notice in writing to that Partner or his or her guardian or legal representative, treat him or her as having retired from the Firm on the date of the notice, and the accounts shall be settled as in the case of a retiring Partner.</p>';
+  h+=H('Goodwill')+'<p>The goodwill of the Firm shall belong to the Partners in the ratio in which they share profits.'+
+    (d.gwMethod==="avg"?' On the retirement, death or expulsion of a Partner, the goodwill of the Firm shall be valued at '+esc(d.gwPurchase||"[number]")+' years’ purchase of the average profit of the '+esc(d.gwYears||"[number]")+' completed accounting years immediately before that date, and the outgoing Partner’s share of it shall be credited to his or her account.'
+     :d.gwMethod==="none"?' No amount shall be payable to an outgoing Partner, or to the legal representatives of a deceased Partner, for his or her share of goodwill.':'')+'</p>';
+  h+=H('Dissolution')+'<p>The Firm may be dissolved with the consent of all the Partners, or as otherwise provided in the Indian Partnership Act, 1932. On dissolution, the accounts shall be settled in accordance with section 48 of that Act: the assets of the Firm, including any sums contributed by the Partners to make up deficiencies of capital, shall be applied first in paying the debts of the Firm to third parties, then in paying to each Partner rateably what is due to him or her for advances as distinguished from capital, then in paying to each Partner rateably what is due on account of capital, and the residue, if any, shall be divided among the Partners in their profit-sharing ratio. Any losses, including deficiencies of capital, shall be borne in that ratio.</p>';
+  if(d.toLlp) h+=H('Conversion into a limited liability partnership')+'<p>The Partners may, with the consent of all of them, convert the Firm into a limited liability partnership under section 55 of, and the Second Schedule to, the Limited Liability Partnership Act, 2008. On such conversion all the Partners shall become partners of the limited liability partnership, and all the property, assets, interests, rights, liabilities and obligations of the Firm shall vest in it, as provided in that Act.</p>';
+  var seat=esc(d.city||d.place||"[city]");
+  h+=H('Settlement of disputes')+'<p>Any dispute or difference between the Partners, or between a Partner and the legal representatives of another Partner, relating to the Firm or this Deed shall first be attempted to be resolved by mutual discussion in good faith. If it is not so resolved within thirty days, it '+
+    (d.mediate?'shall be referred to mediation under the Mediation Act, 2023. If the dispute is not settled by mediation within sixty days of its reference, or such longer period as the parties agree, it shall be':'shall be')+
+    ' referred to arbitration by a sole arbitrator appointed by mutual consent, under the Arbitration and Conciliation Act, 1996. The seat of arbitration shall be '+seat+', and the courts at '+seat+' shall have exclusive jurisdiction.</p>';
+  if(d.register) h+=H('Registration of the Firm')+'<p>The Partners shall apply for registration of the Firm with the Registrar of Firms under section 58 of the Indian Partnership Act, 1932, and shall intimate any change in its particulars as required by that Act.</p>';
+  h+=H('Amendments')+'<p>Any of the terms of this Deed may be altered, added to or deleted with the mutual consent of all the Partners, recorded in writing by a supplementary deed.</p>';
+  h+=H('Matters not provided for')+'<p>In respect of any matter not provided for in this Deed, the provisions of the Indian Partnership Act, 1932, as in force from time to time, shall apply.</p>';
+  h+='<p><b>IN WITNESS WHEREOF</b> the Partners have signed this Deed of Partnership on the day, month and year first above written, in the presence of the witnesses below.</p>';
+
+  var sigL='<p><b>Witnesses</b></p><p class="sig-blank">1. Name and address</p><p class="sig-blank">2. Name and address</p>';
+  var sigR='<p><b>Signatures of the Partners</b></p>'+P.map(function(p,i){
+    var line=isBody(p)?'For M/s '+esc(p.entity||"[name]")+'<br><span class="muted small">Authorised signatory: '+esc(full(p))+' ('+partyName(i)+')</span>'
+      :esc(full(p))+'<br><span class="muted small">'+(p.as==="huf"?'Karta, for and on behalf of '+esc(p.entity||"[HUF]")+' (':'(')+partyName(i)+')</span>';
+    return '<p class="sig-name">'+line+'</p>';}).join("")+
+    (M?'<p class="sig-name">'+esc(M.guardian||"[name of guardian]")+'<br><span class="muted small">(Guardian of '+minorName+', in token of consent)</span></p>':'');
+  return {body:h, sigL:sigL, sigR:sigR, sigs:'<div class="sigs"><div>'+sigL+'</div><div>'+sigR+'</div></div>'};
+}
+function full_(d,opts){ var p=parts(d), ed=opts&&opts.editing; return '<article class="letter deed" aria-label="Partnership deed"><div class="lt-body"'+(ed?' id="ltEdit" contenteditable="true" spellcheck="true"':'')+'>'+(d.customHtml||p.body)+'</div>'+p.sigs+'</article>'; }
+var api={parts:parts, full:full_, esc:esc, who:who};
+if(typeof module==="object"&&module.exports) module.exports=api; else root.DeedKit=api;
+})(this);
+
+};
+__defs['html']=function(module,exports,require){
+"use strict";
+// A small, strict HTML reader for engagement-letter text.
+// sanitize(): keeps only simple formatting tags so edited letter text can never carry scripts, links or styles.
+// blocks():   turns that HTML into paragraphs, headings, list items and tables for the PDF and Word writers.
+
+const ALLOWED = new Set(["p", "h2", "h3", "h4", "b", "strong", "i", "em", "u", "ul", "ol", "li", "br", "table", "thead", "tbody", "tr", "th", "td", "div", "span"]);
+const DROP_WITH_CONTENT = new Set(["script", "style", "iframe", "object", "embed", "template", "svg", "math", "noscript", "textarea", "select", "head", "title", "button", "form"]);
+const VOID = new Set(["br", "img", "hr", "input", "meta", "link", "wbr"]);
+const MAX = 400000;
+
+const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”",
+  ndash: "–", mdash: "—", hellip: "…", bull: "•", middot: "·", copy: "©", reg: "®", trade: "™", sect: "§", deg: "°", times: "×" };
+function decode(s) {
+  return s.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === "#") { const n = e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ""; }
+    return NAMED[e.toLowerCase()] !== undefined ? NAMED[e.toLowerCase()] : m;
+  });
+}
+function escText(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function* tokens(html) {
+  const re = /<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<![^>]*>|<\?[^>]*>|<\/?([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>|[^<]+|</g;
+  let m;
+  while ((m = re.exec(html))) {
+    const t = m[0];
+    if (m[1]) yield { kind: t[1] === "/" ? "close" : "open", tag: m[1].toLowerCase(), attrs: m[2] || "", selfClose: /\/\s*$/.test(m[2] || "") };
+    else if (t[0] === "<" && t.length > 1) continue; // comments, doctype, processing instructions
+    else yield { kind: "text", text: t };
+  }
+}
+function classOf(attrs) {
+  const m = /(?:^|\s)class\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+  const v = m ? (m[2] !== undefined ? m[2] : m[3] !== undefined ? m[3] : m[4]) : "";
+  return /^[A-Za-z0-9 _-]{1,60}$/.test(v) ? v.trim() : "";
+}
+
+function sanitize(html) {
+  html = String(html || "");
+  if (html.length > MAX) throw new Error("The letter text is too long.");
+  let out = "", drop = 0; const stack = [];
+  for (const t of tokens(html)) {
+    if (t.kind === "open" && DROP_WITH_CONTENT.has(t.tag)) { if (!t.selfClose) drop++; continue; }
+    if (t.kind === "close" && DROP_WITH_CONTENT.has(t.tag)) { if (drop) drop--; continue; }
+    if (drop) continue;
+    if (t.kind === "text") { out += escText(decode(t.text)); continue; }
+    if (!ALLOWED.has(t.tag)) continue;
+    if (t.kind === "open") {
+      if (t.tag === "br") { out += "<br>"; continue; }
+      const c = classOf(t.attrs);
+      out += "<" + t.tag + (c ? ' class="' + c + '"' : "") + ">";
+      if (!t.selfClose) stack.push(t.tag); else out += "</" + t.tag + ">";
+    } else {
+      if (t.tag === "br") { out += "<br>"; continue; }
+      const at = stack.lastIndexOf(t.tag); if (at < 0) continue;
+      while (stack.length > at) out += "</" + stack.pop() + ">";
+    }
+  }
+  while (stack.length) out += "</" + stack.pop() + ">";
+  return out;
+}
+
+// Text content only, for checking that an edit has not emptied the letter.
+function textOf(html) { let s = ""; for (const t of tokens(String(html || ""))) if (t.kind === "text") s += decode(t.text); return s.replace(/\s+/g, " ").trim(); }
+
+/* Block model. Runs: {text, b, i, u} or {br:true}.
+   Blocks: {t:"h", level, runs, cls} | {t:"p", runs, cls} | {t:"li", runs, depth, marker} | {t:"table", rows:[{cls, cells:[{runs, th, cls}]}]} */
+function blocks(html) {
+  const out = []; let cur = null, drop = 0;
+  const style = { b: 0, i: 0, u: 0 }, lists = [], clsStack = []; let listSeq = 0;
+  let table = null, row = null, cell = null;
+  const startBlock = (t, extra) => { flush(); cur = Object.assign({ t, runs: [] }, extra); };
+  function flush() {
+    if (!cur) return;
+    while (cur.runs.length && cur.runs[cur.runs.length - 1].br) cur.runs.pop();
+    const has = cur.runs.some(r => r.text && r.text.trim());
+    if (has || cur.t === "li") out.push(cur);
+    cur = null;
+  }
+  function addText(s) {
+    s = decode(s).replace(/[\r\n\t ]+/g, " ");
+    if (!s) return;
+    const target = cell || (cur || (startBlock("p", { cls: "" }), cur));
+    const runs = target.runs;
+    const prev = runs[runs.length - 1];
+    const atStart = !runs.length || (prev && prev.br);
+    if (atStart) s = s.replace(/^ +/, ""); if (!s) return;
+    if (prev && !prev.br && prev.b === !!style.b && prev.i === !!style.i && prev.u === !!style.u) prev.text += s;
+    else runs.push({ text: s, b: !!style.b, i: !!style.i, u: !!style.u });
+  }
+  for (const t of tokens(String(html || ""))) {
+    if (t.kind === "open" && DROP_WITH_CONTENT.has(t.tag)) { if (!t.selfClose) drop++; continue; }
+    if (t.kind === "close" && DROP_WITH_CONTENT.has(t.tag)) { if (drop) drop--; continue; }
+    if (drop) continue;
+    if (t.kind === "text") { addText(t.text); continue; }
+    const open = t.kind === "open", tag = t.tag, cls = open ? classOf(t.attrs) : "";
+    if (tag === "b" || tag === "strong") { style.b += open ? 1 : (style.b ? -1 : 0); continue; }
+    if (tag === "i" || tag === "em") { style.i += open ? 1 : (style.i ? -1 : 0); continue; }
+    if (tag === "u") { style.u += open ? 1 : (style.u ? -1 : 0); continue; }
+    if (tag === "br") { const tg = cell || cur; if (tg) tg.runs.push({ br: true }); continue; }
+    if (tag === "table") { if (open) { flush(); table = { t: "table", rows: [] }; } else if (table) { if (table.rows.length) out.push(table); table = null; row = cell = null; } continue; }
+    if (table) {
+      if (tag === "tr") { if (open) { row = { cls, cells: [] }; table.rows.push(row); } else row = null; continue; }
+      if (tag === "td" || tag === "th") {
+        if (open) { if (!row) { row = { cls: "", cells: [] }; table.rows.push(row); } cell = { runs: [], th: tag === "th", cls }; row.cells.push(cell); }
+        else { if (cell) while (cell.runs.length && cell.runs[cell.runs.length - 1].br) cell.runs.pop(); cell = null; }
+        continue;
+      }
+      if (cell && (tag === "p" || tag === "div" || tag === "li") && !open && cell.runs.length) cell.runs.push({ br: true });
+      continue;
+    }
+    if (tag === "ul" || tag === "ol") {
+      flush();
+      if (open) lists.push({ ol: tag === "ol", n: 0, alpha: /\balpha\b/.test(cls), id: ++listSeq }); else lists.pop();
+      continue;
+    }
+    if (tag === "li") {
+      if (open) {
+        const L = lists[lists.length - 1] || { ol: false, n: 0 }; L.n++;
+        const marker = L.ol ? (L.alpha ? "(" + String.fromCharCode(96 + Math.min(L.n, 26)) + ")" : L.n + ".") : "•";
+        startBlock("li", { depth: Math.max(1, lists.length), marker, listId: L.id || 0, kind: L.ol ? (L.alpha ? "alpha" : "decimal") : "bullet" });
+      } else flush();
+      continue;
+    }
+    if (tag === "h2" || tag === "h3" || tag === "h4") { if (open) startBlock("h", { level: +tag[1], cls }); else flush(); continue; }
+    if (tag === "p") { if (open) startBlock("p", { cls }); else flush(); continue; }
+    if (tag === "div") {
+      if (open) { clsStack.push(cls); if (cur && cur.t === "li") cur.runs.push({ br: true }); else flush(); }
+      else { clsStack.pop(); if (!(cur && cur.t === "li")) flush(); }
+      continue;
+    }
+    if (tag === "span") continue;
+  }
+  flush();
+  return out;
+}
+
+module.exports = { sanitize, blocks, textOf, decode };
+
+};
+__defs['pdfwidths']=function(module,exports,require){
+"use strict";
+// Glyph widths (1/1000 em) of the standard PDF Helvetica fonts for WinAnsi codes 32-255.
+module.exports = {
+  R: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+  B: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556],
+  I: [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],
+  BI: [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556],
+};
+
+};
+__defs['letterdoc']=function(module,exports,require){
+"use strict";
+// Engagement letter as a PDF or a Word (.docx) file, built without any outside library.
+// Both are made from the same text the portal shows: the letterhead and signatures from the letter's data,
+// and the body from the CA's edited text (or the issued copy once the letter has been sent).
+const zlib = require("zlib");
+const LetterKit = require("../public/letter.js");
+const { blocks } = require("./html");
+const WIDTHS = require("./pdfwidths");
+
+function model(l, ctx) {
+  const p = LetterKit.parts(l, ctx), F = ctx.firm || {};
+  return {
+    firm: F.name || "", sub: "Chartered Accountants",
+    address: F.address || "", contact: [F.phone ? "Phone: " + F.phone : "", F.email ? "Email: " + F.email : ""].filter(Boolean).join("  |  "),
+    ref: l.ref, date: l.created, draft: l.status === "Draft",
+    body: blocks(LetterKit.bodyOf(l, ctx)), sigL: blocks(p.sigL), sigR: blocks(p.sigR)
+  };
+}
+function fileName(l, ctx, ext) {
+  const nm = String((ctx.client && ctx.client.name) || "Client").replace(/[^A-Za-z0-9 &().-]+/g, "").trim().slice(0, 60) || "Client";
+  return "Engagement letter - " + nm + " - " + String(l.ref).replace(/[^A-Za-z0-9-]+/g, "-") + "." + ext;
+}
+
+/* ===================== PDF ===================== */
+const CP1252 = { 0x20ac: 128, 0x201a: 130, 0x0192: 131, 0x201e: 132, 0x2026: 133, 0x2020: 134, 0x2021: 135, 0x02c6: 136, 0x2030: 137, 0x0160: 138, 0x2039: 139, 0x0152: 140,
+  0x017d: 142, 0x2018: 145, 0x2019: 146, 0x201c: 147, 0x201d: 148, 0x2022: 149, 0x2013: 150, 0x2014: 151, 0x02dc: 152, 0x2122: 153, 0x0161: 154, 0x203a: 155, 0x0153: 156, 0x017e: 158, 0x0178: 159 };
+function enc(s) {
+  let o = "";
+  for (const ch of String(s)) {
+    const c = ch.codePointAt(0);
+    if (c === 0x20b9) o += "Rs. ";
+    else if (c >= 32 && c < 127) o += ch;
+    else if (c >= 160 && c <= 255) o += String.fromCharCode(c);
+    else if (CP1252[c]) o += String.fromCharCode(CP1252[c]);
+    else if (c === 0x2009 || c === 0x202f || c === 0x2002 || c === 0x2003 || c === 9) o += " ";
+    else if (c === 0x2011 || c === 0x2010 || c === 0x2212) o += "-";
+    else if (c >= 32) o += "?";
+  }
+  return o.replace(/Rs\. (?=[\s,.)]|$)/g, "Rs.");
+}
+const fk = (b, i) => (b && i ? "BI" : b ? "B" : i ? "I" : "R");
+const FONT_ID = { R: "F1", B: "F2", I: "F3", BI: "F4" };
+function tw(s, f, size) { let w = 0; for (let k = 0; k < s.length; k++) { const c = s.charCodeAt(k); if (c >= 32 && c <= 255) w += WIDTHS[f][c - 32]; } return w * size / 1000; }
+function pstr(s) { return "(" + s.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)") + ")"; }
+const COL = { ink: "0.090 0.133 0.227", muted: "0.357 0.400 0.475", navy: "0.082 0.157 0.298", pen: "0.122 0.227 0.420", brass: "0.710 0.525 0.165", line: "0.70 0.74 0.80", fill: "0.933 0.949 0.973" };
+
+// Breaks runs into lines no wider than maxW. Returns [{segs:[{t,f,u}], w, spaces, hard}]
+function wrap(runs, maxW, size, force) {
+  const lines = []; let line = { segs: [], w: 0, spaces: 0 };
+  const push = (hard) => { // trim trailing spaces
+    while (line.segs.length) { const s = line.segs[line.segs.length - 1]; const t = s.t.replace(/ +$/, ""); if (t === s.t) break; line.w -= tw(s.t.slice(t.length), s.f, size); s.t = t; if (!t) line.segs.pop(); else break; }
+    line.spaces = line.segs.reduce((a, s) => a + (s.t.match(/ /g) || []).length, 0); line.hard = hard; lines.push(line); line = { segs: [], w: 0, spaces: 0 };
+  };
+  const add = (t, f, u) => { const last = line.segs[line.segs.length - 1]; if (last && last.f === f && last.u === u) last.t += t; else line.segs.push({ t, f, u }); line.w += tw(t, f, size); };
+  for (const r of runs) {
+    if (r.br) { push(true); continue; }
+    const f = force || fk(r.b, r.i), parts = enc(r.text).split(/( +)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^ +$/.test(part)) { if (line.segs.length) add(" ", f, r.u); continue; }
+      let wd = tw(part, f, size);
+      if (line.w + wd > maxW + 0.01 && line.segs.length) push(false);
+      if (wd > maxW) { // a very long word: split it
+        let chunk = "";
+        for (const ch of part) { if (tw(chunk + ch, f, size) > maxW && chunk) { add(chunk, f, r.u); push(false); chunk = ""; } chunk += ch; }
+        add(chunk, f, r.u); continue;
+      }
+      add(part, f, r.u);
+    }
+  }
+  if (line.segs.length || !lines.length) push(true);
+  return lines;
+}
+
+// A document model can also come from elsewhere (for example a partnership deed): kind "deed" has no letterhead,
+// footer gives the footer text, title the file's title and stampSpace a blank band (points) at the top of page 1 for stamp paper.
+function pdf(l, ctx) { return pdfOf(model(l, ctx)); }
+function pdfOf(m) {
+  const W = 595.28, H = 841.89, ML = 62, MR = 62, MT = 54, MB = 70, TW = W - ML - MR;
+  const pages = []; let ops = null, y = 0;
+  const newPage = () => { ops = []; pages.push(ops); y = MT; };
+  const room = (h) => { if (y + h > H - MB) newPage(); };
+  const text = (x, yy, s, f, size, color) => { ops.push("BT " + (color || COL.ink) + " rg /" + FONT_ID[f] + " " + size + " Tf 1 0 0 1 " + x.toFixed(2) + " " + (H - yy).toFixed(2) + " Tm " + pstr(s) + " Tj ET"); };
+  const hline = (x1, x2, yy, wdt, color, dash) => { ops.push((dash ? "[2 2] 0 d " : "") + wdt + " w " + (color || COL.ink) + " RG " + x1.toFixed(2) + " " + (H - yy).toFixed(2) + " m " + x2.toFixed(2) + " " + (H - yy).toFixed(2) + " l S" + (dash ? " [] 0 d" : "")); };
+
+  // Draws wrapped lines at x; justify spreads all but the last line of a paragraph across maxW.
+  function drawLines(lines, x, maxW, size, lead, o) {
+    o = o || {};
+    lines.forEach((ln, idx) => {
+      room(lead);
+      const base = y + size;
+      let cx = x;
+      if (o.align === "center") cx = x + (maxW - ln.w) / 2; else if (o.align === "right") cx = x + maxW - ln.w;
+      const just = o.justify && !ln.hard && idx < lines.length - 1 && ln.spaces > 0 && ln.w > maxW * 0.75;
+      const extra = just ? (maxW - ln.w) / ln.spaces : 0;
+      for (const s of ln.segs) {
+        const sw = tw(s.t, s.f, size) + extra * (s.t.match(/ /g) || []).length;
+        ops.push("BT " + (o.color || COL.ink) + " rg /" + FONT_ID[s.f] + " " + size + " Tf " + (extra ? extra.toFixed(3) + " Tw " : "") + "1 0 0 1 " + cx.toFixed(2) + " " + (H - base).toFixed(2) + " Tm " + pstr(s.t) + " Tj" + (extra ? " 0 Tw" : "") + " ET");
+        if (s.u || o.underline) hline(cx, cx + sw, base + 1.6, 0.6, o.color || COL.ink);
+        cx += sw;
+      }
+      y += lead;
+    });
+  }
+
+  newPage();
+  if (m.kind === "deed") { y += m.stampSpace || 0; } else {
+  // Letterhead: centred firm name, double rule, then reference and date
+  const spaced = (str, f, size, yy, color, cs) => { const t0 = enc(str), wd = tw(t0, f, size) + cs * (t0.length - 1); ops.push("BT " + color + " rg /" + FONT_ID[f] + " " + size + " Tf " + cs + " Tc 1 0 0 1 " + (ML + (TW - wd) / 2).toFixed(2) + " " + (H - yy).toFixed(2) + " Tm " + pstr(t0) + " Tj 0 Tc ET"); };
+  spaced(m.firm.toUpperCase(), "B", 18, y + 18, COL.navy, 1.2);
+  spaced(m.sub.toUpperCase(), "B", 9, y + 33, COL.brass, 1.6);
+  y += 40;
+  if (m.address) drawLines(wrap([{ text: m.address }], TW, 8.5), ML, TW, 8.5, 11.5, { color: COL.muted, align: "center" });
+  if (m.contact) drawLines(wrap([{ text: m.contact }], TW, 8.5), ML, TW, 8.5, 11.5, { color: COL.muted, align: "center" });
+  y += 4; hline(ML, W - MR, y, 1.8, COL.pen); hline(ML, W - MR, y + 3, 0.5, COL.pen); y += 18;
+  const r1 = enc("Ref: " + m.ref), r2 = enc("Date: " + m.date);
+  text(ML, y, r1, "R", 9.5, COL.ink); text(W - MR - tw(r2, "R", 9.5), y, r2, "R", 9.5, COL.ink);
+  y += 18;
+  }
+
+  const BODY = 10.5, LEAD = 15.2;
+  for (const b of m.body) {
+    if (b.t === "h") {
+      const title = /lt-title/.test(b.cls || ""), size = title ? 13 : 11;
+      const ls = wrap(b.runs, TW, size, "B");
+      if (!title) y += 6;
+      room(ls.length * size * 1.4 + LEAD * 2);
+      drawLines(ls, ML, TW, size, size * 1.4, { align: title ? "center" : null, underline: title, color: title ? COL.ink : COL.pen });
+      y += title ? 8 : 2;
+    } else if (b.t === "p") {
+      const small = /small/.test(b.cls || ""), size = small ? 9 : BODY, lead = small ? 12.5 : LEAD;
+      drawLines(wrap(b.runs, TW, size), ML, TW, size, lead, { justify: !small });
+      y += small ? 5 : 7;
+    } else if (b.t === "li") {
+      const ind = 24 * b.depth, mw = TW - ind;
+      const ls = wrap(b.runs, mw, BODY);
+      room(LEAD);
+      const mk = enc(b.marker);
+      text(ML + ind - 18, y + BODY, mk, "R", BODY);
+      drawLines(ls, ML + ind, mw, BODY, LEAD, { justify: true });
+      y += 4;
+    } else if (b.t === "table") {
+      const n = Math.max(...b.rows.map(r => r.cells.length));
+      const widths = n === 3 ? [48, TW - 48 - 112, 112] : Array(n).fill(TW / n);
+      const size = 9.5, lead = 13, pad = 5;
+      y += 2;
+      for (const row of b.rows) {
+        const tot = /lt-tot/.test(row.cls || "");
+        const cells = row.cells.map((c, i) => ({ c, lines: wrap(c.runs, widths[i] - 2 * pad, size, c.th || tot ? "B" : null) }));
+        const rh = Math.max(...cells.map(x => x.lines.length)) * lead + 2 * pad;
+        room(rh);
+        let x = ML; const top = y;
+        cells.forEach((x0, i) => {
+          if (x0.c.th) ops.push(COL.fill + " rg " + x.toFixed(2) + " " + (H - top - rh).toFixed(2) + " " + widths[i].toFixed(2) + " " + rh.toFixed(2) + " re f");
+          ops.push("0.6 w " + COL.line + " RG " + x.toFixed(2) + " " + (H - top - rh).toFixed(2) + " " + widths[i].toFixed(2) + " " + rh.toFixed(2) + " re S");
+          y = top + pad;
+          drawLines(x0.lines, x + pad, widths[i] - 2 * pad, size, lead, { align: /\br\b/.test(x0.c.cls || "") ? "right" : null });
+          x += widths[i];
+        });
+        if (tot) hline(ML, ML + TW, top, 1.4, COL.ink);
+        y = top + rh;
+      }
+      y += 10;
+    }
+  }
+
+  // Signatures: two columns kept together on one page
+  const CW = TW / 2 - 15;
+  function sigCol(bl, x, draw) {
+    let h = 0;
+    for (const b of bl) {
+      const sig = /sig-(name|blank)/.exec(b.cls || ""), small = /small/.test(b.cls || "");
+      const size = small ? 9 : 10, lead = small ? 12.5 : 14;
+      if (sig) h += 30;
+      const ls = wrap(b.runs, CW, size, sig && sig[1] === "name" ? null : null);
+      if (draw) {
+        const yy = y + h;
+        if (sig) hline(x, x + CW, yy - 4, 0.7, sig[1] === "name" ? COL.ink : COL.muted, sig[1] === "blank");
+        const save = y; y = yy; drawLines(ls, x, CW, size, lead, { color: sig && sig[1] === "blank" ? COL.muted : COL.ink }); y = save;
+      }
+      h += ls.length * lead + 6;
+    }
+    return h;
+  }
+  const sh = Math.max(sigCol(m.sigL, 0, false), sigCol(m.sigR, 0, false)) + 10;
+  y += 8; room(sh);
+  sigCol(m.sigL, ML, true); sigCol(m.sigR, ML + TW / 2, true);
+  y += sh;
+
+  // Footer on every page
+  pages.forEach((p, i) => {
+    const left = enc(m.footer || (m.firm + "  ·  " + m.ref + (m.draft ? "  ·  DRAFT" : ""))), right = "Page " + (i + 1) + " of " + pages.length;
+    p.push("0.5 w " + COL.line + " RG " + ML + " " + (MB - 22) + " m " + (W - MR) + " " + (MB - 22) + " l S");
+    p.push("BT " + COL.muted + " rg /F1 8 Tf 1 0 0 1 " + ML + " " + (MB - 34) + " Tm " + pstr(left) + " Tj ET");
+    p.push("BT " + COL.muted + " rg /F1 8 Tf 1 0 0 1 " + (W - MR - tw(right, "R", 8)).toFixed(2) + " " + (MB - 34) + " Tm " + pstr(right) + " Tj ET");
+  });
+
+  // Assemble the file
+  const objs = []; const add = (s) => { objs.push(s); return objs.length; };
+  const catalog = add(null), pagesId = add(null);
+  const fonts = ["Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique"].map(n => add("<< /Type /Font /Subtype /Type1 /BaseFont /" + n + " /Encoding /WinAnsiEncoding >>"));
+  const kids = [];
+  for (const p of pages) {
+    const data = zlib.deflateSync(Buffer.from(p.join("\n"), "latin1"));
+    const cs = add({ dict: "<< /Length " + data.length + " /Filter /FlateDecode >>", data });
+    kids.push(add("<< /Type /Page /Parent " + pagesId + " 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /Font << /F1 " + fonts[0] + " 0 R /F2 " + fonts[1] + " 0 R /F3 " + fonts[2] + " 0 R /F4 " + fonts[3] + " 0 R >> >> /Contents " + cs + " 0 R >>"));
+  }
+  objs[catalog - 1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
+  objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(k => k + " 0 R").join(" ") + "] /Count " + kids.length + " >>";
+  const info = add("<< /Title " + pstr(enc(m.title || "Engagement letter " + m.ref)) + " /Author " + pstr(enc(m.firm)) + " /Producer (CA Portal) >>");
+  const chunks = [Buffer.from("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n", "latin1")]; let off = chunks[0].length; const xref = [];
+  objs.forEach((o, i) => {
+    xref.push(off);
+    const head = Buffer.from((i + 1) + " 0 obj\n" + (typeof o === "string" ? o + "\nendobj\n" : o.dict + "\nstream\n"), "latin1");
+    const parts = typeof o === "string" ? [head] : [head, o.data, Buffer.from("\nendstream\nendobj\n", "latin1")];
+    parts.forEach(b => { chunks.push(b); off += b.length; });
+  });
+  let tail = "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n" + xref.map(o => String(o).padStart(10, "0") + " 00000 n \n").join("");
+  tail += "trailer\n<< /Size " + (objs.length + 1) + " /Root " + catalog + " 0 R /Info " + info + " 0 R >>\nstartxref\n" + off + "\n%%EOF\n";
+  chunks.push(Buffer.from(tail, "latin1"));
+  return Buffer.concat(chunks);
+}
+
+/* ===================== Word (.docx) ===================== */
+const xesc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+function wruns(runs, o) {
+  o = o || {};
+  return runs.map(r => {
+    if (r.br) return "<w:r><w:br/></w:r>";
+    const pr = (r.b || o.b ? "<w:b/>" : "") + (r.i ? "<w:i/>" : "") + (r.u || o.u ? '<w:u w:val="single"/>' : "") + (o.color ? '<w:color w:val="' + o.color + '"/>' : "") + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : "");
+    return "<w:r>" + (pr ? "<w:rPr>" + pr + "</w:rPr>" : "") + '<w:t xml:space="preserve">' + xesc(String(r.text).replace(/\u20b9\s?(?=\S)/g, "Rs. ").replace(/\u20b9/g, "Rs.")) + "</w:t></w:r>";
+  }).join("");
+}
+function wp(inner, ppr) { return "<w:p>" + (ppr ? "<w:pPr>" + ppr + "</w:pPr>" : "") + inner + "</w:p>"; }
+const NOBORDERS = '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
+
+function docx(l, ctx) { return docxOf(model(l, ctx)); }
+function docxOf(m) {
+  const TWIPS = 9412; // A4 text width with 2.2 cm margins
+  let b = ""; const nums = {};
+  if (m.kind === "deed") { if (m.stampSpace) b += wp("", '<w:spacing w:before="0" w:after="0" w:line="' + Math.round(m.stampSpace * 20) + '" w:lineRule="exact"/>'); } else {
+  // Letterhead: centred firm name, double rule, then reference and date
+  const ctr = '<w:jc w:val="center"/><w:spacing w:after="0" w:line="230" w:lineRule="atLeast"/>';
+  b += wp('<w:r><w:rPr><w:b/><w:color w:val="15284C"/><w:spacing w:val="24"/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr><w:t xml:space="preserve">' + xesc(m.firm.toUpperCase()) + "</w:t></w:r>", ctr);
+  b += wp('<w:r><w:rPr><w:b/><w:color w:val="9A6F1C"/><w:spacing w:val="30"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t xml:space="preserve">' + xesc(m.sub.toUpperCase()) + "</w:t></w:r>", '<w:jc w:val="center"/><w:spacing w:before="60" w:after="60" w:line="240" w:lineRule="atLeast"/>');
+  if (m.address) b += wp(wruns([{ text: m.address }], { sz: 17, color: "5B6679" }), ctr);
+  b += wp(wruns([{ text: m.contact || " " }], { sz: 17, color: "5B6679" }), '<w:pBdr><w:bottom w:val="double" w:sz="6" w:space="6" w:color="1F3A6B"/></w:pBdr><w:jc w:val="center"/><w:spacing w:after="200" w:line="230" w:lineRule="atLeast"/>');
+  const halfW = Math.floor(TWIPS / 2);
+  b += '<w:tbl><w:tblPr><w:tblW w:w="' + TWIPS + '" w:type="dxa"/>' + NOBORDERS + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="' + halfW + '"/><w:gridCol w:w="' + (TWIPS - halfW) + '"/></w:tblGrid><w:tr>' +
+    '<w:tc><w:tcPr><w:tcW w:w="' + halfW + '" w:type="dxa"/></w:tcPr>' + wp(wruns([{ text: "Ref: " + m.ref }], { sz: 19 }), '<w:spacing w:after="0"/>') + '</w:tc>' +
+    '<w:tc><w:tcPr><w:tcW w:w="' + (TWIPS - halfW) + '" w:type="dxa"/></w:tcPr>' + wp(wruns([{ text: "Date: " + m.date }], { sz: 19 }), '<w:spacing w:after="0"/><w:jc w:val="right"/>') + '</w:tc></w:tr></w:tbl>';
+  b += wp("", '<w:spacing w:after="0" w:line="200" w:lineRule="exact"/>');
+  }
+
+  for (const k of m.body) {
+    if (k.t === "h") {
+      const title = /lt-title/.test(k.cls || "");
+      b += title ? wp(wruns(k.runs, { b: 1, u: 1, sz: 26 }), '<w:keepNext/><w:jc w:val="center"/><w:spacing w:before="80" w:after="160"/>')
+        : wp(wruns(k.runs, { b: 1, sz: 22, color: "1F3A6B" }), '<w:keepNext/><w:spacing w:before="120" w:after="40"/>');
+    } else if (k.t === "p") {
+      const small = /small/.test(k.cls || "");
+      b += wp(wruns(k.runs, small ? { sz: 18 } : null), (small || k.runs.some(r => r.br) ? "" : '<w:jc w:val="both"/>') + '<w:spacing w:after="' + (small ? 100 : 140) + '" w:line="' + (small ? 250 : 304) + '" w:lineRule="atLeast"/>');
+    } else if (k.t === "li") {
+      const key = k.listId + ":" + k.kind;
+      if (!nums[key]) nums[key] = { id: Object.keys(nums).length + 1, kind: k.kind };
+      b += wp(wruns(k.runs), '<w:numPr><w:ilvl w:val="' + Math.min(k.depth - 1, 2) + '"/><w:numId w:val="' + nums[key].id + '"/></w:numPr><w:spacing w:after="80" w:line="304" w:lineRule="atLeast"/><w:jc w:val="both"/>');
+    } else if (k.t === "table") {
+      const n = Math.max(...k.rows.map(r => r.cells.length));
+      const widths = n === 3 ? [960, TWIPS - 960 - 2240, 2240] : Array(n).fill(Math.floor(TWIPS / n));
+      const bd = (s) => '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="B3BCCB"/>';
+      b += '<w:tbl><w:tblPr><w:tblW w:w="' + TWIPS + '" w:type="dxa"/><w:tblBorders>' + ["top", "left", "bottom", "right", "insideH", "insideV"].map(bd).join("") + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+        "<w:tblGrid>" + widths.map(w => '<w:gridCol w:w="' + w + '"/>').join("") + "</w:tblGrid>" +
+        k.rows.map(r => {
+          const tot = /lt-tot/.test(r.cls || "");
+          return "<w:tr><w:trPr><w:cantSplit/></w:trPr>" + r.cells.map((c, i) => '<w:tc><w:tcPr><w:tcW w:w="' + widths[i] + '" w:type="dxa"/>' + (c.th ? '<w:shd w:val="clear" w:color="auto" w:fill="EEF2F8"/>' : "") + (tot ? '<w:tcBorders><w:top w:val="single" w:sz="12" w:space="0" w:color="17223A"/></w:tcBorders>' : "") + "</w:tcPr>" +
+            wp(wruns(c.runs, { b: c.th || tot ? 1 : 0, sz: 19 }), (/\br\b/.test(c.cls || "") ? '<w:jc w:val="right"/>' : "") + '<w:spacing w:after="0" w:line="260" w:lineRule="atLeast"/>') + "</w:tc>").join("") + "</w:tr>";
+        }).join("") + "</w:tbl>" + wp("", '<w:spacing w:after="60"/>');
+    }
+  }
+  // Signatures
+  const col = (bl) => bl.map(k => {
+    const sig = /sig-(name|blank)/.exec(k.cls || ""), small = /small/.test(k.cls || "");
+    return wp(wruns(k.runs, small ? { sz: 18 } : { sz: 20 }), '<w:keepNext/>' + (sig ? '<w:pBdr><w:top w:val="' + (sig[1] === "name" ? "single" : "dashed") + '" w:sz="6" w:space="4" w:color="' + (sig[1] === "name" ? "17223A" : "5B6679") + '"/></w:pBdr><w:spacing w:before="480" w:after="120" w:line="' + (small ? 250 : 280) + '" w:lineRule="atLeast"/>' : '<w:spacing w:after="120" w:line="' + (small ? 250 : 280) + '" w:lineRule="atLeast"/>'));
+  }).join("") || wp("");
+  const half = Math.floor(TWIPS / 2);
+  b += wp("", '<w:keepNext/><w:spacing w:before="0" w:after="0" w:line="160" w:lineRule="exact"/>');
+  b += '<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/>' + NOBORDERS + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="300" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="' + half + '"/><w:gridCol w:w="' + (TWIPS - half) + '"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>' +
+    '<w:tc><w:tcPr><w:tcW w:w="' + half + '" w:type="dxa"/></w:tcPr>' + col(m.sigL) + '</w:tc><w:tc><w:tcPr><w:tcW w:w="' + (TWIPS - half) + '" w:type="dxa"/></w:tcPr>' + col(m.sigR) + "</w:tc></w:tr></w:tbl>";
+  b += wp("");
+
+  const W_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const document = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ' + W_NS + "><w:body>" + b +
+    '<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1247" w:bottom="1134" w:left="1247" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  const fr = (t) => '<w:r><w:rPr><w:sz w:val="16"/><w:color w:val="5B6679"/></w:rPr><w:t xml:space="preserve">' + xesc(t) + "</w:t></w:r>";
+  const fld = (code) => '<w:r><w:rPr><w:sz w:val="16"/><w:color w:val="5B6679"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:instrText xml:space="preserve"> ' + code + ' </w:instrText></w:r><w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>' + fr("1") + '<w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>';
+  const footer = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:ftr ' + W_NS + '><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="B3BCCB"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="' + TWIPS + '"/></w:tabs></w:pPr>' +
+    fr(m.footer || (m.firm + "  ·  " + m.ref + (m.draft ? "  ·  DRAFT" : ""))) + '<w:r><w:tab/></w:r>' + fr("Page ") + fld("PAGE") + fr(" of ") + fld("NUMPAGES") + "</w:p></w:ftr>";
+  const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:color w:val="17223A"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="140" w:line="304" w:lineRule="atLeast"/></w:pPr></w:pPrDefault></w:docDefaults>' +
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="140" w:line="304" w:lineRule="atLeast"/></w:pPr><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:color w:val="17223A"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="en-IN"/></w:rPr></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+  const now = new Date().toISOString().replace(/\.\d+Z$/, "Z");
+  const files = [
+    ["[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/fontTable.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>'],
+    ["_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>'],
+    ["word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rIdNumbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/><Relationship Id="rIdFonts" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml"/></Relationships>'],
+    ["word/document.xml", ordered(document)], ["word/styles.xml", styles], ["word/footer1.xml", ordered(footer)],
+    ["word/numbering.xml", numbering(nums)],
+    ["word/settings.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'],
+    ["word/fontTable.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:fonts xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:font w:name="Arial"><w:panose1 w:val="020B0604020202020204"/><w:charset w:val="00"/><w:family w:val="swiss"/><w:pitch w:val="variable"/></w:font></w:fonts>'],
+    ["docProps/core.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>' + xesc(m.title || "Engagement letter " + m.ref) + "</dc:title><dc:creator>" + xesc(m.firm) + '</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + "</dcterms:modified></cp:coreProperties>"]
+  ];
+  return zip(files.map(([name, s]) => ({ name, data: Buffer.from(s, "utf8") })));
+}
+
+// Bullets and numbered lists use Word's own numbering, so every program lines them up the same way.
+// Each list gets its own number so numbering restarts at 1 (or a) for every list.
+function numbering(nums) {
+  const FMT = { bullet: ["bullet", "\u2022"], decimal: ["decimal", "%1."], alpha: ["lowerLetter", "(%1)"] };
+  const lvl = (kind, i) => { const f = kind === "bullet" ? FMT.bullet : FMT[kind]; const t = i === 0 ? f[1] : f[1].replace("%1", "%" + (i + 1));
+    return '<w:lvl w:ilvl="' + i + '"><w:start w:val="1"/><w:numFmt w:val="' + f[0] + '"/><w:lvlText w:val="' + t + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + (480 * (i + 1)) + '" w:hanging="360"/></w:pPr>' + (kind === "bullet" ? '<w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/></w:rPr>' : "") + "</w:lvl>"; };
+  const kinds = ["bullet", "decimal", "alpha"];
+  let x = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">';
+  kinds.forEach((k, a) => { x += '<w:abstractNum w:abstractNumId="' + a + '"><w:multiLevelType w:val="hybridMultilevel"/>' + [0, 1, 2].map(i => lvl(k, i)).join("") + "</w:abstractNum>"; });
+  Object.values(nums).forEach(n => { x += '<w:num w:numId="' + n.id + '"><w:abstractNumId w:val="' + kinds.indexOf(n.kind) + '"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>'; });
+  return x + "</w:numbering>";
+}
+
+// Word refuses (and "repairs", dropping fonts and alignment) paragraph and run properties that are not in
+// the order its schema lays down, so every <w:pPr> and <w:rPr> is put into that order before saving.
+const P_ORDER = ["pStyle","keepNext","keepLines","pageBreakBefore","framePr","widowControl","numPr","suppressLineNumbers","pBdr","shd","tabs","suppressAutoHyphens","kinsoku","wordWrap","overflowPunct","topLinePunct","autoSpaceDE","autoSpaceDN","bidi","adjustRightInd","snapToGrid","spacing","ind","contextualSpacing","mirrorIndents","suppressOverlap","jc","textDirection","textAlignment","textboxTightWrap","outlineLvl","divId","cnfStyle","rPr","sectPr","pPrChange"];
+const R_ORDER = ["rStyle","rFonts","b","bCs","i","iCs","caps","smallCaps","strike","dstrike","outline","shadow","emboss","imprint","noProof","snapToGrid","vanish","webHidden","color","spacing","w","kern","position","sz","szCs","highlight","u","effect","bdr","shd","fitText","vertAlign","rtl","cs","em","lang","eastAsianLayout","specVanish","oMath"];
+function children(inner) { // top-level child elements of a property block
+  const out = []; let i = 0;
+  while (i < inner.length) {
+    const m = /^<w:([A-Za-z]+)\b[^>]*?(\/?)>/.exec(inner.slice(i)); if (!m) { i++; continue; }
+    let end = i + m[0].length;
+    if (!m[2]) { const close = "</w:" + m[1] + ">"; end = inner.indexOf(close, end) + close.length; }
+    out.push({ name: m[1], xml: inner.slice(i, end) }); i = end;
+  }
+  return out;
+}
+function ordered(xml) {
+  const fix = (tag, order) => (all, inner) => "<w:" + tag + ">" + children(inner).map((c, k) => [order.indexOf(c.name) < 0 ? 999 : order.indexOf(c.name), k, c.xml]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]).join("") + "</w:" + tag + ">";
+  return xml.replace(/<w:pPr>([\s\S]*?)<\/w:pPr>/g, fix("pPr", P_ORDER)).replace(/<w:rPr>([\s\S]*?)<\/w:rPr>/g, fix("rPr", R_ORDER));
+}
+
+/* ===================== zip ===================== */
+const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
+function crc32(buf) { let c = -1; for (let i = 0; i < buf.length; i++) c = CRC[(c ^ buf[i]) & 0xff] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+function zip(files) {
+  const d = new Date(), time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  const local = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = Buffer.from(f.name, "utf8"), comp = zlib.deflateRawSync(f.data), crc = crc32(f.data);
+    const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(8, 8); h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12);
+    h.writeUInt32LE(crc, 14); h.writeUInt32LE(comp.length, 18); h.writeUInt32LE(f.data.length, 22); h.writeUInt16LE(name.length, 26); h.writeUInt16LE(0, 28);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(8, 10); c.writeUInt16LE(time, 12); c.writeUInt16LE(date, 14);
+    c.writeUInt32LE(crc, 16); c.writeUInt32LE(comp.length, 20); c.writeUInt32LE(f.data.length, 24); c.writeUInt16LE(name.length, 28); c.writeUInt32LE(off, 42);
+    local.push(h, name, comp); central.push(c, name); off += 30 + name.length + comp.length;
+  }
+  const cd = Buffer.concat(central), e = Buffer.alloc(22);
+  e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(files.length, 8); e.writeUInt16LE(files.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(off, 16);
+  return Buffer.concat([...local, cd, e]);
+}
+
+module.exports = { pdf, docx, pdfOf, docxOf, fileName, model };
+
+};
+
+</script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const MONS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const now = new Date(), pad = (n) => String(n).padStart(2, "0");
+const todayIso = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+const OPT = { payLimit: "", mp: false, mpIndex: "0", minor: false, mTitle: "Master", mName: "", mRel: "S/o", mRelName: "", mAge: "", mShare: "", mGuardian: "",
+  loans: false, loanRate: "12", drawings: false, drawLimit: "", drawRate: "0", property: false, propOwner: "0", propValue: "", propDesc: "", premises: false, premOwner: "0", rent: "",
+  conf: false, nsYears: "1", insurance: false, settle: false, settleInst: "12", settleRate: "9", gwMethod: "share", gwYears: "3", gwPurchase: "2", expel: false, mediate: false, toLlp: false };
+// Sample details are made up: no real person, firm, address or PAN.
+const SAMPLE = Object.assign({}, OPT, { firmName: "ABC Enterprises", business: "trading of stationery and office supplies", address: "Shop No. 1, Sample Market, Sample City – 000000", commence: todayIso, date: todayIso, place: "Sample City", city: "Sample City",
+  duration: "will", termYears: "5", venture: "", interest: "12", notice: "3", remMode: "max", remSplit: "profit", bankOp: "severally", ncYears: "2", ncArea: "the municipal limits of Sample City",
+  interestDebit: true, ip: true, nonCompete: false, register: true, audit: true, stamp: true,
+  partners: [
+    { as: "self", entity: "", title: "Mr.", name: "A", relation: "S/o", relName: "Mr. X", age: "35", pan: "", address: "House No. 1, Sample Colony, Sample City – 000000", capital: "5,00,000", share: "60", working: true, bank: true, rem: "1,00,000" },
+    { as: "self", entity: "", title: "Ms.", name: "B", relation: "D/o", relName: "Mr. Y", age: "32", pan: "", address: "Flat No. 2, Sample Apartments, Sample City – 000000", capital: "3,00,000", share: "40", working: true, bank: true, rem: "75,000" }
+  ] });
+const BLANK_P = { as: "self", entity: "", title: "Mr.", name: "", relation: "S/o", relName: "", age: "", pan: "", address: "", capital: "", share: "", working: true, bank: true, rem: "" };
+const BLANK = Object.assign({}, OPT, { firmName: "", business: "", address: "", commence: todayIso, date: todayIso, place: "", city: "", duration: "will", termYears: "", venture: "", interest: "12", notice: "3", remMode: "max", remSplit: "profit", bankOp: "severally", ncYears: "2", ncArea: "",
+  interestDebit: false, ip: false, nonCompete: false, register: true, audit: true, stamp: true, partners: [Object.assign({}, BLANK_P), Object.assign({}, BLANK_P)] });
+const DK = __req("deed"), DOC = __req("letterdoc"), HK = __req("html");
+const esc = DK.esc;
+let S, keep = false, editing = false, dlP = null;
+function getDl() { try { if (!dlP && window.claude && typeof window.claude.use === "function") dlP = window.claude.use("downloads").catch(() => null); } catch (e) {} return dlP || Promise.resolve(null); }
+getDl(); setTimeout(getDl, 800);
+const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const OLD_SAMPLE = (d) => d.firmName === "XYZ Traders" && (d.partners || []).some((p) => /Sharma|Verma/.test(p.name || ""));
+function load() { try { const s = JSON.parse(localStorage.getItem("pdgen.v1") || "null"); if (s && s.keep && s.data) { keep = true; if (OLD_SAMPLE(s.data)) return clone(SAMPLE);
+  const d = Object.assign(clone(BLANK), s.data); d.partners = (s.data.partners || []).map((p) => Object.assign({}, BLANK_P, p)); return d; } } catch (e) {} return clone(SAMPLE); }
+function store() { try { if (keep) localStorage.setItem("pdgen.v1", JSON.stringify({ keep: true, data: S })); else localStorage.removeItem("pdgen.v1"); } catch (e) {} }
+const longDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); if (!m) return ""; const d = +m[3], suf = (d % 10 === 1 && d !== 11) ? "st" : (d % 10 === 2 && d !== 12) ? "nd" : (d % 10 === 3 && d !== 13) ? "rd" : "th"; return d + suf + " " + MONS[+m[2] - 1] + " " + m[1]; };
+const num = (v) => +(String(v == null ? "" : v).replace(/[^0-9.]/g, "")) || 0;
+
+const PAN4 = { self: "P", huf: "H", company: "C", llp: "F" };
+const bodyP = (p) => p.as === "company" || p.as === "llp";
+function partnerRow(p, i) {
+  const body = bodyP(p), huf = p.as === "huf";
+  return '<div class="prow" data-i="' + i + '"><div class="prow-head"><span>Partner ' + (i + 1) + '</span>' + (S.partners.length > 2 ? '<button class="btn small" type="button" data-rm="' + i + '">Remove</button>' : '') + '</div>' +
+    '<div class="f"><label>Joins as</label><select data-p="as"><option value="self">An individual</option><option value="huf">Karta of an HUF</option><option value="company">A company</option><option value="llp">An LLP</option></select></div>' +
+    (p.as !== "self" ? '<div class="f"><label>' + (huf ? "Name of the HUF" : body ? "Name of the " + (p.as === "llp" ? "LLP" : "company") + " (without M/s)" : "") + '</label><input data-p="entity"></div>' : '') +
+    '<div class="three"><div class="f"><label>Title</label><select data-p="title"><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option><option>CA</option></select></div><div class="f" style="grid-column:span 2"><label>' + (body ? "Authorised signatory’s name" : huf ? "Karta’s full name" : "Full name") + '</label><input data-p="name"></div></div>' +
+    (body ? '' : '<div class="three"><div class="f"><label>Relation</label><select data-p="relation"><option>S/o</option><option>D/o</option><option>W/o</option></select></div><div class="f" style="grid-column:span 2"><label>Father’s / husband’s name</label><input data-p="relName"></div></div>') +
+    '<div class="two">' + (body ? '' : '<div class="f"><label>Age</label><input data-p="age" inputmode="numeric" maxlength="3"></div>') + '<div class="f"><label>' + (huf ? "PAN of the HUF" : body ? "PAN of the " + (p.as === "llp" ? "LLP" : "company") : "PAN") + ' (optional)</label><input data-p="pan" maxlength="10" autocapitalize="characters" spellcheck="false" aria-describedby="panErr' + i + '"><p class="pan-err" id="panErr' + i + '" role="alert" hidden></p></div></div>' +
+    '<div class="f"><label>' + (body ? "Registered office address" : "Residential address") + '</label><textarea data-p="address" rows="2"></textarea></div>' +
+    '<div class="three"><div class="f"><label>Capital (₹)</label><input data-p="capital" data-money inputmode="numeric"></div><div class="f"><label>Profit share (%)</label><input data-p="share" inputmode="decimal"></div>' + (body ? '' : '<div class="f remBox"><label>Remuneration a month (₹)</label><input data-p="rem" data-money inputmode="numeric"></div>') + '</div>' +
+    (body ? '<p class="note">A company or LLP partner cannot be a working partner, so it gets no remuneration. Attach its board or partners’ resolution to the deed.</p>' : '<label class="tick"><input type="checkbox" data-p="working"> Working partner (entitled to remuneration)</label>') +
+    '<label class="tick"><input type="checkbox" data-p="bank"> ' + (body ? "Its signatory can operate the bank accounts" : "Can operate the bank accounts") + '</label></div>';
+}
+// PAN check shown under the field: format as you type, and the 4th letter for the kind of partner.
+function panError(pan, as, done) {
+  pan = (pan || "").toUpperCase(); if (!pan) return "";
+  const KIND = { self: "an individual", huf: "an HUF", company: "a company", llp: "an LLP" }, want = PAN4[as || "self"];
+  for (let k = 0; k < pan.length; k++) {
+    const c = pan[k];
+    if (k < 5 && !/[A-Z]/.test(c)) return "Character " + (k + 1) + " must be a letter. A PAN is 5 letters, 4 digits, then a letter (e.g. ABCPA1234F).";
+    if (k >= 5 && k < 9 && !/[0-9]/.test(c)) return "Character " + (k + 1) + " must be a digit. A PAN is 5 letters, 4 digits, then a letter (e.g. ABCPA1234F).";
+    if (k === 9 && !/[A-Z]/.test(c)) return "The last character must be a letter.";
+  }
+  if (pan.length >= 4 && pan[3] !== want) return "4th letter is “" + pan[3] + "”. The PAN of " + KIND[as || "self"] + " has “" + want + "” as its 4th letter.";
+  if (done && pan.length < 10) return "PAN must be 10 characters; " + pan.length + " entered.";
+  return "";
+}
+function showPan(row, done) {
+  const p = S.partners[+row.dataset.i], el = row.querySelector("[data-p=pan]"), out = row.querySelector(".pan-err"); if (!el || !out) return;
+  const msg = panError(el.value, p && p.as, done || el.value.length === 10 || document.activeElement !== el);
+  out.textContent = msg; out.hidden = !msg; el.classList.toggle("bad", !!msg); el.setAttribute("aria-invalid", msg ? "true" : "false");
+}
+function fillPsel() {
+  const opts = S.partners.map((p, i) => '<option value="' + i + '">' + esc(DK.who(partnerOf(p)) || "Partner " + (i + 1)) + '</option>').join("");
+  document.querySelectorAll(".psel").forEach((el) => { if (el.dataset.o !== opts) { el.innerHTML = opts; el.dataset.o = opts; } const v = S[el.dataset.k]; el.value = (+v < S.partners.length) ? v : "0"; });
+}
+function drawPartners() {
+  $("plist").innerHTML = S.partners.map(partnerRow).join("");
+  document.querySelectorAll(".prow").forEach((row) => { const p = S.partners[+row.dataset.i]; row.querySelectorAll("[data-p]").forEach((el) => { const k = el.dataset.p; if (el.type === "checkbox") el.checked = !!p[k]; else el.value = p[k] == null ? "" : p[k]; }); });
+  document.querySelectorAll(".prow").forEach((r) => showPan(r, true));
+}
+function fill() {
+  document.querySelectorAll("[data-k]").forEach((el) => { el.value = S[el.dataset.k] == null ? "" : S[el.dataset.k]; });
+  document.querySelectorAll("[data-c]").forEach((el) => { el.checked = !!S[el.dataset.c]; });
+  drawPartners(); fillPsel(); document.querySelectorAll("select.psel").forEach((el) => { el.value = S[el.dataset.k]; }); $("keep").checked = keep;
+}
+function read() {
+  document.querySelectorAll("[data-k]").forEach((el) => { S[el.dataset.k] = el.value; });
+  document.querySelectorAll("[data-c]").forEach((el) => { S[el.dataset.c] = el.checked; });
+  document.querySelectorAll(".prow").forEach((row) => { const p = S.partners[+row.dataset.i]; row.querySelectorAll("[data-p]").forEach((el) => { p[el.dataset.p] = el.type === "checkbox" ? el.checked : el.value; }); });
+}
+function deedData() {
+  return { firmName: S.firmName, business: S.business, address: S.address.replace(/[\s,]*\n[\s,]*/g, ", "), commence: longDate(S.commence), date: longDate(S.date), place: S.place, city: S.city,
+    duration: S.duration, termYears: S.termYears, venture: S.venture, interest: num(S.interest), interestDebit: S.interestDebit, remMode: S.remMode, remSplit: S.remSplit, bankOp: S.bankOp,
+    notice: S.notice, ip: S.ip, nonCompete: S.nonCompete, ncYears: S.ncYears, ncArea: S.ncArea, register: S.register, audit: S.audit, customHtml: S.customHtml || "",
+    payLimit: num(S.payLimit), mp: S.mp, mpIndex: S.mpIndex, loans: S.loans, loanRate: num(S.loanRate), drawings: S.drawings, drawLimit: num(S.drawLimit), drawRate: num(S.drawRate),
+    property: S.property, propOwner: S.propOwner, propValue: num(S.propValue), propDesc: S.propDesc.trim(), premises: S.premises, premOwner: S.premOwner, rent: num(S.rent),
+    conf: S.conf, nsYears: S.nsYears, insurance: S.insurance, settle: S.settle, settleInst: S.settleInst, settleRate: num(S.settleRate), gwMethod: S.gwMethod, gwYears: S.gwYears, gwPurchase: S.gwPurchase,
+    expel: S.expel, mediate: S.mediate, toLlp: S.toLlp,
+    minor: S.minor ? { title: S.mTitle, name: S.mName.trim(), relation: S.mRel, relName: S.mRelName.trim(), age: S.mAge, share: num(S.mShare), guardian: S.mGuardian.trim() } : null,
+    partners: S.partners.map(partnerOf) };
+}
+function partnerOf(p) { const body = bodyP(p); return { as: p.as || "self", entity: (p.entity || "").trim(), title: p.title, name: p.name.trim(), relation: p.relation, relName: body ? "" : p.relName.trim(), age: body ? "" : p.age, pan: (p.pan || "").toUpperCase().trim(), address: p.address.replace(/[\s,]*\n[\s,]*/g, ", "), capital: num(p.capital), share: num(p.share), working: !body && p.working, bank: p.bank, rem: body ? 0 : num(p.rem) }; }
+// Legal and tax checks. Each: [blocks the download?, message]
+function checks() {
+  const out = [], P = S.partners, n = P.length, tot = P.reduce((a, p) => a + num(p.share), 0) + (S.minor ? num(S.mShare) : 0), working = P.filter((p) => p.working && !bodyP(p));
+  if (n < 2) out.push([true, "A partnership needs at least two partners (section 4 of the Indian Partnership Act, 1932)."]);
+  if (n > 50) out.push([true, "A partnership firm can have at most 50 partners (rule 10 of the Companies (Miscellaneous) Rules, 2014, under section 464 of the Companies Act, 2013)."]);
+  if (Math.abs(tot - 100) > 0.01) out.push([true, "Profit shares add up to " + (Math.round(tot * 100) / 100) + "%. They must total 100%."]);
+  P.forEach((p, i) => { if (!num(p.share)) out.push([true, "Enter a profit share for partner " + (i + 1) + ". Every partner must share in the profits (section 4)."]); });
+  P.forEach((p, i) => { const a = num(p.age); if (!bodyP(p) && p.age && a < 18) out.push([true, "Partner " + (i + 1) + " is under 18. A minor cannot be a partner; he or she can only be admitted to the benefits of partnership with the consent of all partners (section 30)."]); });
+  const KIND = { self: "an individual", huf: "an HUF", company: "a company", llp: "an LLP" };
+  P.forEach((p, i) => { if (panError(p.pan, p.as, true)) out.push([false, "Partner " + (i + 1) + "’s PAN needs correcting (see the note under the PAN field)."]); });
+  P.forEach((p, i) => { if (p.as !== "self" && !(p.entity || "").trim()) out.push([true, "Enter the name of the " + (p.as === "huf" ? "HUF" : p.as === "llp" ? "LLP" : "company") + " for partner " + (i + 1) + "."]); });
+  if (P.some((p) => p.as === "huf")) out.push([false, "An HUF cannot itself be a partner; its Karta joins on its behalf. The share of profit and interest on the HUF’s capital belong to the HUF, while remuneration for the Karta’s own services is generally his individual income. Take advice on how it is taxed."]);
+  if (P.some((p) => p.as === "company")) out.push([false, "Check the company’s articles allow it to join a partnership, and attach the board resolution authorising its signatory."]);
+  if (S.minor) {
+    if (!S.mName.trim() || !S.mGuardian.trim() || !num(S.mShare)) out.push([true, "Enter the minor’s name, guardian and profit share."]);
+    if (S.mAge && num(S.mAge) >= 18) out.push([true, "The person shown as a minor is 18 or older. Add him or her as a partner instead."]);
+  }
+  if (S.mp && !P[+S.mpIndex]) out.push([true, "Choose the managing partner."]);
+  if (S.loans && num(S.loanRate) > 12) out.push([false, "Interest to partners on loans is also capped at 12% a year under section 35(e). The deed states the cap."]);
+  if (S.property) { const o = P[+S.propOwner]; if (!S.propDesc.trim() || !num(S.propValue)) out.push([true, "Describe the property brought in as capital and enter its agreed value."]);
+    else if (o && num(o.capital) < num(S.propValue)) out.push([false, "The agreed value of the property is more than " + (DK.who(partnerOf(o)) || "that partner") + "’s capital in the capital table. Include it there."]);
+    out.push([false, "Property brought into a firm as capital may attract stamp duty and registration (especially land or buildings), and capital gains tax for the partner under the Income-tax Act, 2025. Take advice before signing."]); }
+  if (S.premises && !P[+S.premOwner]) out.push([true, "Choose the partner who owns the premises."]);
+  if (S.conf && num(S.nsYears) > 2) out.push([false, "A no-poaching restraint after exit is tested for reasonableness under section 27 of the Indian Contract Act, 1872. Keep it short, ideally one to two years."]);
+  if (S.settle && !num(S.settleInst)) out.push([true, "Enter the number of instalments for paying an outgoing partner."]);
+  if (S.gwMethod === "avg" && (!num(S.gwYears) || !num(S.gwPurchase))) out.push([true, "Enter the number of years for average profits and the years’ purchase for goodwill."]);
+  if (num(S.interest) > 12) out.push([false, "Interest above 12% a year is not deductible for the firm under section 35(e) of the Income-tax Act, 2025. The deed caps it at the allowable rate."]);
+  if (S.remMode !== "none" && !working.length) out.push([false, "Remuneration can only be paid to working partners. Tick at least one partner as a working partner, or choose “No remuneration”."]);
+  if (S.remMode === "fixed" && working.some((p) => !num(p.rem))) out.push([true, "Enter the monthly remuneration for each working partner, as the deed must state the amount or the way it is worked out."]);
+  if (S.nonCompete && num(S.ncYears) > 3) out.push([false, "A restraint after exit must be reasonable in time and area to be valid (section 36(2)). Periods beyond 2–3 years are often challenged."]);
+  if (S.nonCompete && !S.ncArea.trim()) out.push([true, "Enter the local limits for the non-competition clause; section 36(2) allows a restraint only within specified local limits."]);
+  if (!P.some((p) => p.bank)) out.push([false, "No partner is authorised to operate the bank accounts. Tick at least one."]);
+  if (S.duration === "term" && !num(S.termYears)) out.push([true, "Enter the period of the partnership in years."]);
+  if (S.duration === "venture" && !S.venture.trim()) out.push([true, "Describe the venture the partnership is formed for."]);
+  return out;
+}
+function problems() {
+  const p = [];
+  if (!S.firmName.trim()) p.push("firm name"); if (!S.business.trim()) p.push("nature of business"); if (!S.address.trim()) p.push("place of business"); if (!S.place.trim()) p.push("place of signing");
+  S.partners.forEach((x, i) => { if (bodyP(x)) { if (!x.name.trim() || !x.address.trim()) p.push("partner " + (i + 1) + "’s signatory and registered office"); } else if (!x.name.trim() || !x.relName.trim() || !x.address.trim() || !x.age) p.push("partner " + (i + 1) + "’s name, relation, age and address"); });
+  if (checks().some((r) => r[0])) p.push("fix the points flagged above the buttons");
+  return p;
+}
+function render() {
+  $("termBox").hidden = S.duration !== "term"; $("ventureBox").hidden = S.duration !== "venture"; $("ncBox").hidden = !S.nonCompete;
+  document.querySelectorAll("[data-show]").forEach((el) => { const k = el.dataset.show; el.hidden = k === "gwAvg" ? S.gwMethod !== "avg" : !S[k]; }); fillPsel();
+  $("splitBox").hidden = S.remMode !== "max"; document.querySelectorAll(".remBox").forEach((el) => { el.hidden = S.remMode !== "fixed"; });
+  const tot = S.partners.reduce((a, p) => a + num(p.share), 0); $("shareTot").textContent = (Math.round(tot * 100) / 100) + "%"; $("shareTot").style.color = Math.abs(tot - 100) > 0.01 ? "var(--bad)" : "";
+  $("capTot").textContent = "₹" + S.partners.reduce((a, p) => a + num(p.capital), 0).toLocaleString("en-IN");
+  $("rules").innerHTML = checks().map((r) => '<p class="' + (r[0] ? "warn" : "caution") + '">' + esc(r[1]) + "</p>").join("");
+  if (editing) return;
+  $("out").innerHTML = DK.full(deedData(), {}); $("resetText").disabled = !S.customHtml;
+}
+let t = null;
+function changed() { read(); store(); clearTimeout(t); t = setTimeout(render, 120); if (S.customHtml && !editing) say("You edited the wording by hand, so form changes reach only the signatures. Use “Back to standard wording” to rebuild it.", false); }
+$("brief").addEventListener("input", (e) => { if (e.target.dataset.p === "pan") { const c = e.target.selectionStart; e.target.value = e.target.value.toUpperCase(); e.target.setSelectionRange(c, c); showPan(e.target.closest(".prow"), false); } if (e.target.hasAttribute("data-money")) { const v = e.target.value.replace(/[^0-9]/g, ""); e.target.value = v ? Number(v).toLocaleString("en-IN") : ""; } changed(); });
+$("brief").addEventListener("change", (e) => { changed(); if (e.target.dataset.p === "as") { drawPartners(); render(); } });
+$("brief").addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.p === "pan") showPan(e.target.closest(".prow"), true); });
+$("brief").addEventListener("submit", (e) => e.preventDefault());
+$("plist").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (!b) return; read(); S.partners.splice(+b.dataset.rm, 1); drawPartners(); store(); render(); });
+$("addP").addEventListener("click", () => { read(); if (S.partners.length >= 50) { say("A firm can have at most 50 partners.", true); return; } S.partners.push(Object.assign({}, BLANK_P)); drawPartners(); store(); render(); const rows = document.querySelectorAll(".prow"); rows[rows.length - 1].querySelector("[data-p=name]").focus(); });
+function say(text, bad) { const m = $("msg"); m.textContent = text; m.className = "msg" + (bad ? " bad" : ""); }
+
+function setEditing(on) {
+  if (!on && editing) { const ed = $("ltEdit"); if (ed) S.customHtml = HK.sanitize(ed.innerHTML); store(); }
+  editing = on; $("edit").setAttribute("aria-pressed", on); $("edit").textContent = on ? "Done editing" : "Edit wording"; $("edbar").hidden = !on;
+  if (on) { $("out").innerHTML = DK.full(deedData(), { editing: true }); const ed = $("ltEdit"); ed.addEventListener("input", () => { S.customHtml = HK.sanitize(ed.innerHTML); store(); }); ed.focus(); say("Type straight into the deed. The signature block still comes from the form.", false); }
+  else { render(); say("", false); }
+}
+$("edit").addEventListener("click", () => setEditing(!editing));
+$("edbar").addEventListener("mousedown", (e) => { if (e.target.closest("[data-fmt]")) e.preventDefault(); });
+$("edbar").addEventListener("click", (e) => { const b = e.target.closest("[data-fmt]"); if (b) { document.execCommand(b.dataset.fmt, false, null); const ed = $("ltEdit"); if (ed) { S.customHtml = HK.sanitize(ed.innerHTML); store(); } } });
+$("resetText").addEventListener("click", () => { S.customHtml = ""; store(); const was = editing; editing = false; render(); if (was) setEditing(true); say("Standard wording restored.", false); });
+
+async function download(kind) {
+  if (editing) setEditing(false);
+  const p = problems(); if (p.length) { say("Before downloading, add: " + p.join(", ") + ".", true); return; }
+  const d = deedData(), parts = DK.parts(d);
+  const m = { kind: "deed", stampSpace: S.stamp ? 200 : 0, title: "Partnership deed - M/s " + d.firmName, footer: "Partnership deed  ·  M/s " + d.firmName,
+    body: HK.blocks(d.customHtml || parts.body), sigL: HK.blocks(parts.sigL), sigR: HK.blocks(parts.sigR) };
+  let bytes; try { bytes = kind === "pdf" ? DOC.pdfOf(m) : DOC.docxOf(m); } catch (e) { say("The file could not be made: " + e.message, true); return; }
+  const filename = "Partnership deed - " + d.firmName.replace(/[^A-Za-z0-9 &().-]+/g, "").trim().slice(0, 60) + "." + kind;
+  say("Preparing " + filename + "…", false);
+  const dl = await (framed ? Promise.race([getDl(), new Promise((r) => setTimeout(() => r(null), 4000))]) : getDl());
+  if (dl) { try { await dl.save({ filename, data: new Blob([bytes]) }); say("Saved " + filename + ".", false); } catch (e) { say(e && e.code === "declined" ? "Download cancelled." : "The download didn't go through. Try again.", e && e.code !== "declined"); } return; }
+  if (framed && window.claude) { say("Downloads aren't available in this view. Open the tool in its own tab, or in a browser, to download.", true); return; }
+  const url = URL.createObjectURL(new Blob([bytes], { type: kind === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+  const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  say("Downloading " + filename + ".", false);
+}
+$("dlPdf").addEventListener("click", () => download("pdf")); $("dlPdf2").addEventListener("click", () => download("pdf"));
+$("dlDoc").addEventListener("click", () => download("docx")); $("dlDoc2").addEventListener("click", () => download("docx"));
+$("toPaper").addEventListener("click", () => $("paper").scrollIntoView({ behavior: "smooth", block: "start" }));
+$("keep").addEventListener("change", (e) => { keep = e.target.checked; store(); say(keep ? "These details will be remembered on this device." : "Details will not be kept on this device.", false); });
+$("clear").addEventListener("click", () => { S = clone(BLANK); editing = false; keep = false; try { localStorage.removeItem("pdgen.v1"); } catch (e) {} fill(); render(); $("sampleNote").hidden = true; say("Form cleared. Nothing is saved on this device now.", false); });
+$("sample").addEventListener("click", () => { S = clone(SAMPLE); editing = false; store(); fill(); render(); say("Sample details filled in.", false); });
+
+S = load(); fill(); render();
+}
+</script>
+</body>
+</html>
